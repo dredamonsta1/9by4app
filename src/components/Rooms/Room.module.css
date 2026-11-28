@@ -548,3 +548,15 @@
     border-top: 1px solid var(--color-border-default);
   }
 }
+
+/* Report / block (⋯) on someone else's tile or chat message. */
+.tileMenu {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+}
+
+.chatMenu {
+  align-self: flex-end;
+}

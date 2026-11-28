@@ -10,11 +10,12 @@ import {
   useTracks,
   AudioTrack,
   VideoTrack,
-  RoomAudioRenderer,
 } from "@livekit/components-react";
 import { Track, DataPacket_Kind } from "livekit-client";
 import axiosInstance from "../../utils/axiosInstance";
 import styles from "./Room.module.css";
+import ModerationMenu from "../Moderation/ModerationMenu";
+import { isBlocked, participantUserId, useBlockedUserIds } from "./roomSafety";
 
 const LIVEKIT_URL = import.meta.env.VITE_LIVEKIT_URL || "wss://placeholder.livekit.cloud";
 
@@ -45,8 +46,24 @@ function ParticipantAudio({ participant }) {
   return tracks.map((t) => <AudioTrack key={t.publication.trackSid} trackRef={t} />);
 }
 
+// ─── Report / block menu for someone else in the room ────────────────────────
+function PersonMenu({ participant, name, onBlocked, className }) {
+  const userId = participantUserId(participant);
+  if (!userId) return null;
+  return (
+    <ModerationMenu
+      className={className}
+      reportLabel="Report"
+      reportTarget={{ type: "user", id: userId, preview: `@${name}` }}
+      userId={userId}
+      username={name}
+      onBlocked={() => onBlocked(userId)}
+    />
+  );
+}
+
 // ─── Speaker video tile (large, with fallback avatar) ────────────────────────
-function SpeakerVideoTile({ participant, isLocalHost, roomId, onPromote, handsUp, videoTrack }) {
+function SpeakerVideoTile({ participant, isLocalHost, roomId, onPromote, handsUp, videoTrack, isMe, onBlocked }) {
   const role = getRole(participant);
   const meta = parseMeta(participant?.metadata);
   const isSpeaking = participant?.isSpeaking;
@@ -71,6 +88,10 @@ function SpeakerVideoTile({ participant, isLocalHost, roomId, onPromote, handsUp
         {hasHandUp && <span className={styles.handIcon}>✋</span>}
       </div>
 
+      {!isMe && (
+        <PersonMenu participant={participant} name={name} onBlocked={onBlocked} className={styles.tileMenu} />
+      )}
+
       {/* Host controls */}
       {isLocalHost && role === "listener" && !hasHandUp && (
         <button className={styles.inviteBtn} onClick={() => onPromote(participant.identity)}>
@@ -87,7 +108,7 @@ function SpeakerVideoTile({ participant, isLocalHost, roomId, onPromote, handsUp
 }
 
 // ─── Listener tile (small, audio only) ───────────────────────────────────────
-function ListenerTile({ participant, isLocalHost, onPromote, handsUp }) {
+function ListenerTile({ participant, isLocalHost, onPromote, handsUp, isMe, onBlocked }) {
   const role = getRole(participant);
   const meta = parseMeta(participant?.metadata);
   const name = participant?.name || `User ${meta.userId}`;
@@ -99,6 +120,7 @@ function ListenerTile({ participant, isLocalHost, onPromote, handsUp }) {
       <span className={styles.participantName}>{name}</span>
       <span className={`${styles.roleBadge} ${styles[role]}`}>{role}</span>
       {hasHandUp && <span className={styles.handIcon}>✋</span>}
+      {!isMe && <PersonMenu participant={participant} name={name} onBlocked={onBlocked} />}
       {isLocalHost && role === "listener" && !hasHandUp && (
         <button className={styles.promoteBtn} onClick={() => onPromote(participant.identity)}>
           Invite to speak
@@ -127,6 +149,10 @@ function RoomInner({ room, currentUser, onEnd }) {
   const [handsUp, setHandsUp] = useState(new Set());
   const [myHandUp, setMyHandUp] = useState(false);
   const chatEndRef = useRef(null);
+  // Blocked people are left out of the stage, audience, audio and chat.
+  const [blockedIds, addBlocked] = useBlockedUserIds();
+  const blockedRef = useRef(blockedIds);
+  blockedRef.current = blockedIds;
 
   const myRole = getRole(localParticipant);
   const isHost = myRole === "host";
@@ -151,8 +177,13 @@ function RoomInner({ room, currentUser, onEnd }) {
   const handleDataReceived = useCallback((msg) => {
     try {
       const { type, payload } = JSON.parse(new TextDecoder().decode(msg.payload));
+      const senderIdentity = msg.from?.identity;
+      if (isBlocked(senderIdentity, blockedRef.current)) return;
       if (type === MSG.CHAT) {
-        setChat((prev) => [...prev, { from: payload.username, text: payload.text, ts: Date.now() }]);
+        setChat((prev) => [
+          ...prev,
+          { from: payload.username, text: payload.text, ts: Date.now(), identity: senderIdentity },
+        ]);
       } else if (type === MSG.RAISE_HAND) {
         setHandsUp((prev) => new Set([...prev, msg.from?.identity]));
       } else if (type === MSG.LOWER_HAND) {
@@ -218,12 +249,29 @@ function RoomInner({ room, currentUser, onEnd }) {
   };
 
   // Partition participants
-  const speakers  = participants.filter((p) => ["host", "speaker"].includes(getRole(p)));
-  const listeners = participants.filter((p) => getRole(p) === "listener");
+  const myIdentity = localParticipant?.identity;
+  const visible = participants.filter((p) => p.identity === myIdentity || !isBlocked(p, blockedIds));
+  const speakers  = visible.filter((p) => ["host", "speaker"].includes(getRole(p)));
+  const listeners = visible.filter((p) => getRole(p) === "listener");
+  const visibleChat = chat.filter((m) => m.isMe || !isBlocked(m.identity, blockedIds));
+  const handleBlocked = (userId) => {
+    addBlocked(userId);
+    setHandsUp((prev) => {
+      const s = new Set(prev);
+      s.delete(String(userId));
+      return s;
+    });
+  };
 
   return (
     <div className={styles.roomLayout}>
-      <RoomAudioRenderer />
+      {/* Per person rather than RoomAudioRenderer, so a blocked person
+          isn't heard either. */}
+      {visible
+        .filter((p) => p.identity !== myIdentity)
+        .map((p) => (
+          <ParticipantAudio key={`audio-${p.identity}`} participant={p} />
+        ))}
 
       {/* ── Left panel ── */}
       <div className={styles.leftPanel}>
@@ -247,6 +295,8 @@ function RoomInner({ room, currentUser, onEnd }) {
                 onPromote={handlePromote}
                 handsUp={handsUp}
                 videoTrack={videoTrackMap.get(p.identity) || null}
+                isMe={p.identity === myIdentity}
+                onBlocked={handleBlocked}
               />
             ))}
           </div>
@@ -263,6 +313,8 @@ function RoomInner({ room, currentUser, onEnd }) {
                     isLocalHost={isHost}
                     onPromote={handlePromote}
                     handsUp={handsUp}
+                    isMe={p.identity === myIdentity}
+                    onBlocked={handleBlocked}
                   />
                 ))}
               </div>
@@ -275,13 +327,21 @@ function RoomInner({ room, currentUser, onEnd }) {
       <div className={styles.rightPanel}>
         <div className={styles.chatHeader}>Room Chat</div>
         <div className={styles.chatMessages}>
-          {chat.length === 0 ? (
+          {visibleChat.length === 0 ? (
             <p className={styles.noChat}>No messages yet.</p>
           ) : (
-            chat.map((msg, i) => (
+            visibleChat.map((msg, i) => (
               <div key={i} className={`${styles.chatMsg} ${msg.isMe ? styles.chatMine : ""}`}>
                 <span className={styles.chatFrom}>{msg.from}</span>
                 <span className={styles.chatText}>{msg.text}</span>
+                {!msg.isMe && msg.identity && (
+                  <PersonMenu
+                    participant={msg.identity}
+                    name={msg.from}
+                    onBlocked={handleBlocked}
+                    className={styles.chatMenu}
+                  />
+                )}
               </div>
             ))
           )}
