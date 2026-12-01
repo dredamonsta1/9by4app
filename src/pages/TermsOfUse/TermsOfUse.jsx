@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./TermsOfUse.module.css";
 
-const LAST_UPDATED = "November 10, 2026";
+const LAST_UPDATED = "December 1, 2026";
 
 const sections = [
   {
@@ -18,7 +18,7 @@ const sections = [
   },
   {
     title: "4. User-Generated Content",
-    body: `You retain ownership of content you post on stanbox ("User Content"), including text posts, images, and music. By posting User Content, you grant stanbox a non-exclusive, worldwide, royalty-free license to display, distribute, and promote that content on and through the Platform.\n\nYou represent and warrant that: (a) you own or have the necessary rights to post your User Content; (b) your User Content does not infringe any third-party intellectual property, privacy, or publicity rights; and (c) your User Content complies with these Terms.`,
+    body: `You retain ownership of content you post on stanbox ("User Content"), including text posts, images, and music. By posting User Content, you grant stanbox a non-exclusive, worldwide, royalty-free license to display, distribute, and promote that content on and through the Platform.\n\nYou represent and warrant that: (a) you own or have the necessary rights to post your User Content; (b) your User Content does not infringe any third-party intellectual property, privacy, or publicity rights; and (c) your User Content complies with these Terms.\n\nLyrics and annotations. stanbox only shows song lyrics that the song's own artist has added. If you add lyrics to your songs, you confirm that you wrote them or have the right to publish them, and you agree that other users may annotate them and quote individual lines in their annotations and posts. If you later remove your lyrics, annotations already written stay up, each showing the line it quotes.`,
   },
   {
     title: "5. AI-Powered Content Moderation",

@@ -5,6 +5,7 @@ import {
   loadCloudinaryWidgetScript,
   STANBOX_WIDGET_PALETTE,
 } from "../../utils/cloudinaryUploadWidget";
+import LyricsEditor from "./LyricsEditor";
 import styles from "./TrackList.module.css";
 
 // Per-album track editor. Mounts inside YourMusic when an artist clicks
@@ -24,6 +25,7 @@ const TrackList = ({ album }) => {
   const [deletingId, setDeletingId] = useState(null);
   const [uploadingId, setUploadingId] = useState(null);
   const [reorderingId, setReorderingId] = useState(null);
+  const [lyricsOpenId, setLyricsOpenId] = useState(null);
   const widgetRef = useRef(null);
 
   // Add-new-track form (separate from per-row edit state).
@@ -393,6 +395,17 @@ const TrackList = ({ album }) => {
                   </button>
                   <button
                     type="button"
+                    className={`${styles.lyricsBtn} ${t.lyrics ? styles.lyricsOn : ""}`}
+                    onClick={() =>
+                      setLyricsOpenId(lyricsOpenId === t.track_id ? null : t.track_id)
+                    }
+                    disabled={disabled}
+                    aria-expanded={lyricsOpenId === t.track_id}
+                  >
+                    {t.lyrics ? "Lyrics ✓" : "Add lyrics"}
+                  </button>
+                  <button
+                    type="button"
                     className={styles.saveBtn}
                     onClick={() => handleSave(t)}
                     disabled={disabled || !form.dirty}
@@ -409,6 +422,24 @@ const TrackList = ({ album }) => {
                     ×
                   </button>
                 </div>
+
+                {lyricsOpenId === t.track_id && (
+                  <LyricsEditor
+                    track={t}
+                    onClose={() => setLyricsOpenId(null)}
+                    onSaved={(saved) => {
+                      setTracks((prev) =>
+                        prev.map((row) =>
+                          row.track_id === t.track_id
+                            ? { ...row, lyrics: saved?.lyrics ?? null }
+                            : row
+                        )
+                      );
+                      toast.success(saved?.lyrics ? "Lyrics published." : "Lyrics removed.");
+                      setLyricsOpenId(null);
+                    }}
+                  />
+                )}
               </li>
             );
           })}

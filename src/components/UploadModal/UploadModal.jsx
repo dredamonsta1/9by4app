@@ -4,6 +4,8 @@ import { useLiveCompose } from "../../hooks/useLiveCompose";
 import styles from "./UploadModal.module.css";
 import VideoRecorder from "./VideoRecorder";
 import { recordingFileName, uploadType } from "../../utils/recordingFormat";
+import BarsPicker from "../Lyrics/BarsPicker";
+import { ANNOTATION_MAX_CHARS, annotateLine, hasBarsTag, stripBarsTag } from "../../utils/lyricsApi";
 
 const VIDEO_TYPES = ["Podcast", "Music Video", "Tutorial", "Other"];
 const MUSIC_TYPES = ["Single", "Audio Podcast", "EP", "Mixtape", "Album", "Other"];
@@ -43,6 +45,11 @@ export default function UploadModal({ isOpen, onClose, onPostCreated }) {
   // Text
   const [content, setContent] = useState("");
   const { lineCount, isOverLimit, containerRef: composeRef } = useLiveCompose(content, { maxLines: 20 });
+  // #bars (Story 50): a text post with the tag becomes a lyric annotation on
+  // the song and line picked below the textarea.
+  const [barsPick, setBarsPick] = useState({ song: null, lineIndex: null });
+  const isBars = category === "text" && hasBarsTag(content);
+  const barsNote = isBars ? stripBarsTag(content) : "";
 
   // File upload
   const [file, setFile] = useState(null);
@@ -77,6 +84,7 @@ export default function UploadModal({ isOpen, onClose, onPostCreated }) {
   useEffect(() => {
     if (!isOpen) {
       setStep(1); setCategory(null); setContent(""); setFile(null); setPreview(null);
+      setBarsPick({ song: null, lineIndex: null });
       setIsDragging(false); setVideoInputMode("file");
       setIsMusicVideoRecord(false);
       setMusicInputMode("file"); setMusicStreamUrl("");
@@ -127,6 +135,9 @@ export default function UploadModal({ isOpen, onClose, onPostCreated }) {
   };
 
   const canProceed = () => {
+    if (category === "text" && isBars) {
+      return !!barsPick.song && barsPick.lineIndex !== null && barsNote.length > 0 && barsNote.length <= ANNOTATION_MAX_CHARS;
+    }
     if (category === "text")  return content.trim().length > 0 && !isOverLimit;
     if (category === "photo") return !!file;
     // Upload or record only. Pasting a URL was how YouTube got in.
@@ -145,7 +156,11 @@ export default function UploadModal({ isOpen, onClose, onPostCreated }) {
     setLoading(true);
     setError(null);
     try {
-      if (category === "text") {
+      if (category === "text" && isBars) {
+        // The server writes the post as `#bars “line” — note`.
+        await annotateLine(barsPick.song.track_id, barsPick.lineIndex, barsNote);
+
+      } else if (category === "text") {
         await axiosInstance.post("/feed/text", { content: content.trim() });
 
       } else if (category === "photo") {
@@ -263,6 +278,16 @@ export default function UploadModal({ isOpen, onClose, onPostCreated }) {
                   <span className={`${styles.lineCount} ${isOverLimit ? styles.lineCountOver : ""}`}>
                     {lineCount} {lineCount === 1 ? "line" : "lines"}{isOverLimit ? " — too long" : ""}
                   </span>
+                )}
+                {isBars ? (
+                  <>
+                    <BarsPicker value={barsPick} onChange={setBarsPick} />
+                    {barsNote.length === 0 && (
+                      <span className={styles.barsHint}>Write what the line means to you, next to #bars.</span>
+                    )}
+                  </>
+                ) : (
+                  <span className={styles.barsHint}>Add #bars to write about a line from a song.</span>
                 )}
               </>
             )}
