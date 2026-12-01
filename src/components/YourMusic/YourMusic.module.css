@@ -348,3 +348,18 @@
   .input { width: 100%; }
   .saveBtn, .uploadBtn { align-self: flex-start; }
 }
+
+/* Feed announcement state for one album (Story 49). */
+.dropStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary, #9fb3c8);
+}
+
+.dropStatus[data-state="live"] span {
+  color: #7cc8f0;
+}

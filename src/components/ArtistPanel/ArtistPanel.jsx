@@ -37,22 +37,11 @@ import styles from "./ArtistPanel.module.css";
 import ModerationMenu from "../Moderation/ModerationMenu";
 import { showPublicCount } from "../../utils/publicCounts";
 import { postTargetType } from "../Moderation/reportReasons";
+import { formatRelativeTime } from "../../utils/formatRelativeTime";
+import AlbumDropPost from "../Feed/AlbumDropPost";
+import NewReleasesRow from "../NewReleasesRow/NewReleasesRow";
 
-const formatRelativeTime = (iso) => {
-  if (!iso) return "";
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "";
-  const diffSec = Math.floor((Date.now() - then) / 1000);
-  if (diffSec < 60) return "just now";
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-  if (diffSec < 2592000) return `${Math.floor(diffSec / 86400)}d ago`;
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
+const FEED_PARAMS = { include: "album" };
 
 const ordinal = (n) => {
   const s = ["TH", "ST", "ND", "RD"];
@@ -564,9 +553,11 @@ const ArtistPanel = () => {
   // refetch on login state change.
   // Guests get the bot accounts' public feed (news, sports, entertainment)
   // so the box isn't empty; fans' posts stay behind sign-in.
+  // include=album asks for artists' album drops too (Story 49). The API
+  // only sends them on request, because older iOS builds can't decode them.
   useEffect(() => {
     axiosInstance
-      .get(isLoggedIn ? "/feed" : "/feed/public")
+      .get(isLoggedIn ? "/feed" : "/feed/public", { params: FEED_PARAMS })
       .then((res) => setGlobalFeed(Array.isArray(res.data) ? res.data : []))
       .catch(() => setGlobalFeed([]));
   }, [isLoggedIn]);
@@ -818,7 +809,7 @@ const ArtistPanel = () => {
   const handlePostCreated = async () => {
     setUploadOpen(false);
     try {
-      const res = await axiosInstance.get("/feed");
+      const res = await axiosInstance.get("/feed", { params: FEED_PARAMS });
       setGlobalFeed(Array.isArray(res.data) ? res.data : []);
     } catch {
       // Leave the feed as-is on refetch failure.
@@ -1004,6 +995,10 @@ const ArtistPanel = () => {
           />
         </div>
 
+        {/* New releases (Story 49): artists' drops on StanBox first, then
+            new albums and EPs. Hides itself when there's nothing to show. */}
+        <NewReleasesRow />
+
         <div className={styles.twoCol}>
           {/* ---- LEFT: Rankings (top, so filter-pill effect is in
                 the same eye-line) → Feed → Top Albums on stanbox ---- */}
@@ -1086,16 +1081,21 @@ const ArtistPanel = () => {
                     </p>
                   )}
                   <ul className={styles.feedList}>
-                  {feedFiltered.map((post, idx) => (
-                    <FeedPost
-                      key={post.id || post.post_id || idx}
-                      post={post}
-                      currentUserId={user?.id ?? user?.user_id}
-                      onPlayMusic={playFeedPost}
-                      onDelete={handlePostDeleted}
-                      onBlocked={handleUserBlocked}
-                    />
-                  ))}
+                  {feedFiltered.map((post, idx) =>
+                    post.post_type === "album" ? (
+                      // Album ids and post ids are separate sequences.
+                      <AlbumDropPost key={`album-${post.album_id}`} post={post} />
+                    ) : (
+                      <FeedPost
+                        key={post.id || post.post_id || idx}
+                        post={post}
+                        currentUserId={user?.id ?? user?.user_id}
+                        onPlayMusic={playFeedPost}
+                        onDelete={handlePostDeleted}
+                        onBlocked={handleUserBlocked}
+                      />
+                    ),
+                  )}
                 </ul>
                 </>
               )}

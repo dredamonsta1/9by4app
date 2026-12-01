@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import DropStatus from "./DropStatus";
 import { toast } from "react-toastify";
 import axiosInstance from "../../utils/axiosInstance";
 import { resolveImageUrl } from "../../utils/imageUrl";
@@ -71,6 +72,8 @@ const YourMusic = () => {
     release_date: "",
     album_image_url: "",
     release_type: "album",
+    announce: true,
+    drop_at: "",
   });
   const [creating, setCreating] = useState(false);
 
@@ -112,6 +115,26 @@ const YourMusic = () => {
   useEffect(() => {
     fetchAlbums();
   }, [fetchAlbums]);
+
+  // Re-reads only the announcement fields (Story 49), so unsaved price or
+  // audio edits in other rows survive. Saving audio can be what makes an
+  // album's post go live.
+  const refreshDropState = useCallback(async () => {
+    try {
+      const res = await axiosInstance.get("/artists/me/albums");
+      const byId = new Map((res.data?.albums ?? []).map((a) => [a.album_id, a]));
+      setAlbums((prev) =>
+        prev.map((a) => {
+          const fresh = byId.get(a.album_id);
+          if (!fresh) return a;
+          const { announce, drop_at, listenable_at, dropped, dropped_at } = fresh;
+          return { ...a, announce, drop_at, listenable_at, dropped, dropped_at };
+        })
+      );
+    } catch {
+      // Leave the last known state; the next page load corrects it.
+    }
+  }, []);
 
   const updateForm = (albumId, patch) => {
     setForms((prev) => ({
@@ -235,6 +258,7 @@ const YourMusic = () => {
         },
       }));
       toast.success(`"${updated.album_name}" saved.`);
+      refreshDropState();
     } catch (err) {
       toast.error(
         err.response?.data?.message ||
@@ -253,6 +277,8 @@ const YourMusic = () => {
       release_date: "",
       album_image_url: "",
       release_type: "album",
+      announce: true,
+      drop_at: "",
     });
   };
 
@@ -285,6 +311,17 @@ const YourMusic = () => {
       toast.error("Album image URL must start with http(s)://, or leave it blank.");
       return;
     }
+    // datetime-local is the artist's local time; toISOString carries it to
+    // the server unambiguously. A schedule only matters if it's announced.
+    let dropAt = null;
+    if (createForm.announce && createForm.drop_at) {
+      const when = new Date(createForm.drop_at);
+      if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
+        toast.error("The announcement time must be in the future.");
+        return;
+      }
+      dropAt = when.toISOString();
+    }
 
     setCreating(true);
     try {
@@ -294,6 +331,8 @@ const YourMusic = () => {
         release_date: createForm.release_date || null,
         album_image_url: imageRaw || null,
         release_type: createForm.release_type,
+        announce: createForm.announce,
+        drop_at: dropAt,
       });
       const created = res.data?.album;
       if (created) {
@@ -311,7 +350,11 @@ const YourMusic = () => {
       }
       resetCreateForm();
       setCreateOpen(false);
-      toast.success(`"${name}" added. Upload audio + set a price to put it on sale.`);
+      toast.success(
+        createForm.announce
+          ? `"${name}" added. It'll be announced in the feed once you upload audio.`
+          : `"${name}" added as a stealth drop. Upload audio + set a price to put it on sale.`
+      );
     } catch (err) {
       toast.error(
         err.response?.data?.message ||
@@ -462,6 +505,41 @@ const YourMusic = () => {
                   disabled={creating}
                 />
               </label>
+              <div className={`${styles.field} ${styles.fieldWide}`}>
+                <label className={styles.toggleRow}>
+                  <input
+                    type="checkbox"
+                    checked={createForm.announce}
+                    onChange={(e) =>
+                      setCreateForm((f) => ({ ...f, announce: e.target.checked }))
+                    }
+                    disabled={creating}
+                  />
+                  <span>Announce in the feed</span>
+                </label>
+                <span className={styles.fieldHint}>
+                  {createForm.announce
+                    ? "Everyone on StanBox sees a post when it's ready to play, and fans with you in their Top 20 get it pinned at the top."
+                    : "Stealth drop: it goes on your page with no announcement. You can announce it later."}
+                </span>
+              </div>
+              {createForm.announce && (
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Announce at (optional)</span>
+                  <input
+                    type="datetime-local"
+                    className={styles.input}
+                    value={createForm.drop_at}
+                    onChange={(e) =>
+                      setCreateForm((f) => ({ ...f, drop_at: e.target.value }))
+                    }
+                    disabled={creating}
+                  />
+                  <span className={styles.fieldHint}>
+                    Your local time. Leave blank to announce as soon as audio is uploaded.
+                  </span>
+                </label>
+              )}
             </div>
             <div className={styles.createActions}>
               <button
@@ -521,6 +599,8 @@ const YourMusic = () => {
                       <span className={styles.badgeDraft}>Audio uploaded</span>
                     )}
                   </div>
+
+                  <DropStatus album={a} onChanged={refreshDropState} />
 
                   <div className={styles.rowControls}>
                     <label className={styles.field}>
