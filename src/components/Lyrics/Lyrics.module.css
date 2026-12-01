@@ -1,0 +1,461 @@
+/* Lyric annotations (Story 50): feed card, #bars picker, lyrics page. */
+
+/* ── Annotation card ───────────────────────────────────── */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  background: rgba(10, 20, 32, 0.5);
+  border: 1px solid #1e3450;
+  border-left: 3px solid var(--color-accent, #0077b6);
+  border-radius: 8px;
+}
+
+.tag {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-accent-light, #00b4d8);
+  text-decoration: none;
+}
+
+.tag:hover {
+  text-decoration: underline;
+}
+
+.quote {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.noteRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--color-text-primary, #e0e6ed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Cyan, not chartreuse: chartreuse is for CTAs, rank #1 and "New". */
+.artistChip {
+  align-self: flex-start;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--color-accent, #0077b6);
+  border-radius: 999px;
+  color: #7cc8f0;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.songLink {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.songLink:hover .songTitle {
+  text-decoration: underline;
+}
+
+.songThumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #0a1420;
+}
+
+.songMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.songTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.songArtist {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.upvote {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #1e3450;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary, #8899aa);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.upvote:hover:not(:disabled) {
+  border-color: var(--color-accent, #0077b6);
+  color: #fff;
+}
+
+.upvote:disabled {
+  cursor: default;
+}
+
+.upvoteOn {
+  border-color: var(--color-accent, #0077b6);
+  background: var(--color-accent-subtle, rgba(0, 119, 182, 0.15));
+  color: #fff;
+}
+
+/* ── #bars picker (composer) ───────────────────────────── */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding: 0.65rem;
+  border: 1px solid #1e3450;
+  border-radius: 8px;
+  background: var(--color-bg-input, #080f1a);
+}
+
+.pickerLabel {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.pickerSearch {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #1e3450;
+  border-radius: 6px;
+  background: var(--color-bg-card, #142030);
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.pickerMuted {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.pickerMuted a {
+  color: var(--color-accent-light, #00b4d8);
+}
+
+.pickerSong {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.songList,
+.lineList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.songOption,
+.lineOption {
+  width: 100%;
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-primary, #e0e6ed);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.songOption:hover,
+.lineOption:hover {
+  background: var(--color-bg-card-hover, #1a2c42);
+}
+
+.lineOptionOn {
+  border-color: var(--color-accent, #0077b6);
+  background: var(--color-accent-subtle, rgba(0, 119, 182, 0.15));
+  color: #fff;
+  font-weight: 600;
+}
+
+.lineBreak {
+  height: 0.6rem;
+}
+
+.linkBtn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent-light, #00b4d8);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+/* ── Lyrics page + #bars page ──────────────────────────── */
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.pageHead {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.pageCover {
+  width: 96px;
+  height: 96px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #0a1420;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.pageTitle {
+  margin: 0.1rem 0;
+  font-size: 1.6rem;
+  color: #fff;
+}
+
+.pageSub {
+  margin: 0;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.pageSub a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.pageSub a:hover {
+  text-decoration: underline;
+}
+
+.pageHint {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.lyrics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lyricLine {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.15rem 0.35rem;
+  margin-left: -0.35rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-primary, #e0e6ed);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lyricLine:hover {
+  background: var(--color-bg-card-hover, #1a2c42);
+}
+
+.lyricLineNoted {
+  background: var(--color-accent-subtle, rgba(0, 119, 182, 0.15));
+  color: #fff;
+}
+
+.lyricLineOpen {
+  outline: 1px solid var(--color-accent, #0077b6);
+}
+
+.noteCount {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--color-accent, #0077b6);
+  color: #fff;
+}
+
+.lineNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.4rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #1e3450;
+  border-radius: 8px;
+  background: rgba(10, 20, 32, 0.6);
+}
+
+.noteItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #1e3450;
+}
+
+.noteHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.noteUser {
+  color: #fff;
+  font-weight: 600;
+}
+
+.noteTime {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.noteActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.noteActions .upvote {
+  margin-left: 0;
+}
+
+.noteForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.noteInput {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #1e3450;
+  border-radius: 6px;
+  background: var(--color-bg-input, #080f1a);
+  color: #fff;
+  font: inherit;
+  resize: vertical;
+}
+
+.primaryBtn {
+  align-self: flex-start;
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--color-contrast, #d6ff3d);
+  color: var(--color-contrast-ink, #0a1420);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.formError {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #ff8a8a;
+}
+
+.detached {
+  margin-top: 2rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.barsHead {
+  margin-bottom: 1rem;
+}
+
+.barsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.barsItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}

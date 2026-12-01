@@ -38,6 +38,8 @@ import ModerationMenu from "../Moderation/ModerationMenu";
 import { showPublicCount } from "../../utils/publicCounts";
 import { postTargetType } from "../Moderation/reportReasons";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
+import LyricAnnotationCard from "../Lyrics/LyricAnnotationCard";
+import { annotationFromFeedPost } from "../../utils/lyricsApi";
 import AlbumDropPost from "../Feed/AlbumDropPost";
 import ReleasePost from "../Feed/ReleasePost";
 import { mergeReleasesIntoFeed } from "../../utils/mergeReleasesIntoFeed";
@@ -240,8 +242,17 @@ export const FeedPost = ({ post, currentUserId, onPlayMusic, onDelete, onBlocked
         />
       )}
 
-      {(post.content || post.caption) && (
-        <p className={styles.feedBody}>{post.content || post.caption}</p>
+      {/* A #bars lyric annotation (Story 50) draws its own card in place of
+          the post text, which is the same thing as plain text. */}
+      {post.lyric_annotation_id ? (
+        <LyricAnnotationCard
+          annotation={annotationFromFeedPost(post)}
+          currentUserId={currentUserId}
+        />
+      ) : (
+        (post.content || post.caption) && (
+          <p className={styles.feedBody}>{post.content || post.caption}</p>
+        )
       )}
 
       {/* Favorite-album embed: rendered when the auto-poster

@@ -237,3 +237,85 @@
     flex-wrap: wrap;
   }
 }
+
+/* Lyrics (Story 50): the editor spans the whole track row. */
+.lyricsBtn {
+  background: transparent;
+  color: var(--color-text-primary, #e0e6ed);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lyricsBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.lyricsOn {
+  border-color: var(--color-accent, #0077b6);
+}
+
+.lyricsEditor {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lyricsLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.lyricsInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: var(--color-bg-input, #080f1a);
+  color: #fff;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.lyricsRights {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  color: var(--color-text-primary, #e0e6ed);
+}
+
+.lyricsHint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.lyricsHint a {
+  color: var(--color-accent-light, #00b4d8);
+}
+
+.lyricsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.removeLyricsBtn {
+  background: transparent;
+  color: #ff7a7a;
+  border: 1px solid rgba(255, 122, 122, 0.3);
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.removeLyricsBtn:disabled { opacity: 0.5; cursor: not-allowed; }

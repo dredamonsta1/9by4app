@@ -677,3 +677,11 @@
   color: var(--color-text-bright);
   margin: 0;
 }
+
+/* #bars hint under the text composer (Story 50). */
+.barsHint {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #8899aa);
+}

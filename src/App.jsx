@@ -26,6 +26,8 @@ import ShrinePreview from "./pages/ShrinePreview/ShrinePreview.jsx";
 import QuarterlyChart from "./pages/QuarterlyChart/QuarterlyChart";
 import Welcome from "./pages/Welcome/Welcome";
 import Crate from "./pages/Crate/Crate";
+import LyricsPage from "./pages/Lyrics/LyricsPage";
+import BarsPage from "./pages/Lyrics/BarsPage";
 import FirstRunGate from "./components/FirstRunGate/FirstRunGate";
 import ContentCreators from "./pages/ContentCreators/ContentCreators.jsx";
 import ArtistDashboard from "./pages/ArtistDashboard/ArtistDashboard.jsx";
@@ -107,6 +109,8 @@ const App = () => {
           <Route path="/welcome" element={<Welcome />} />
           {/* Public: a crate that 404s logged out cannot travel. */}
           <Route path="/crate/:slug" element={<Crate />} />
+          <Route path="/lyrics/:trackId" element={<LyricsPage />} />
+          <Route path="/bars" element={<BarsPage />} />
           <Route path="/picks" element={<QuarterlyChart />} />
           <Route path="/picks/:year" element={<QuarterlyChart />} />
           <Route path="/picks/:year/:quarter" element={<QuarterlyChart />} />
