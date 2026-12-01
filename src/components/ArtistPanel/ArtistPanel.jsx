@@ -39,7 +39,8 @@ import { showPublicCount } from "../../utils/publicCounts";
 import { postTargetType } from "../Moderation/reportReasons";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import AlbumDropPost from "../Feed/AlbumDropPost";
-import NewReleasesRow from "../NewReleasesRow/NewReleasesRow";
+import ReleasePost from "../Feed/ReleasePost";
+import { mergeReleasesIntoFeed } from "../../utils/mergeReleasesIntoFeed";
 
 const FEED_PARAMS = { include: "album" };
 
@@ -510,6 +511,9 @@ const ArtistPanel = () => {
   const [artist, setArtist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [globalFeed, setGlobalFeed] = useState([]);
+  // Catalog new releases, mixed into the feed as posts (Story 49). Kept
+  // apart from globalFeed so deletes, blocks and refetches never touch them.
+  const [newReleases, setNewReleases] = useState([]);
   const [feedFilter, setFeedFilter] = useState("all");
   const [artistNews, setArtistNews] = useState([]);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -561,6 +565,15 @@ const ArtistPanel = () => {
       .then((res) => setGlobalFeed(Array.isArray(res.data) ? res.data : []))
       .catch(() => setGlobalFeed([]));
   }, [isLoggedIn]);
+
+  // Same for everyone, so fetched once. A failure just means no release
+  // posts; the feed itself is unaffected.
+  useEffect(() => {
+    axiosInstance
+      .get("/albums/new-releases")
+      .then((res) => setNewReleases(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setNewReleases([]));
+  }, []);
 
   // When no artistId is in the URL, default to the top-ranked artist.
   const targetId = artistId || allArtists[0]?.artist_id;
@@ -696,7 +709,7 @@ const ArtistPanel = () => {
   const feedFiltered =
     feedFilter === "video"
       ? globalFeed.filter((p) => p.post_type === "video")
-      : globalFeed;
+      : mergeReleasesIntoFeed(globalFeed, newReleases);
 
   const handleNeedMore = useCallback(() => {
     if (artistsLoadingMore || !artistsHasMore) return;
@@ -995,10 +1008,6 @@ const ArtistPanel = () => {
           />
         </div>
 
-        {/* New releases (Story 49): artists' drops on StanBox first, then
-            new albums and EPs. Hides itself when there's nothing to show. */}
-        <NewReleasesRow />
-
         <div className={styles.twoCol}>
           {/* ---- LEFT: Rankings (top, so filter-pill effect is in
                 the same eye-line) → Feed → Top Albums on stanbox ---- */}
@@ -1082,7 +1091,9 @@ const ArtistPanel = () => {
                   )}
                   <ul className={styles.feedList}>
                   {feedFiltered.map((post, idx) =>
-                    post.post_type === "album" ? (
+                    post.post_type === "release" ? (
+                      <ReleasePost key={`release-${post.album_id}`} post={post} />
+                    ) : post.post_type === "album" ? (
                       // Album ids and post ids are separate sequences.
                       <AlbumDropPost key={`album-${post.album_id}`} post={post} />
                     ) : (
