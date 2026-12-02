@@ -21,8 +21,7 @@ vi.mock("react-toastify", () => ({
 import axiosInstance from "../../utils/axiosInstance";
 import { toast } from "react-toastify";
 import AlbumDropPost from "../../components/Feed/AlbumDropPost";
-import ReleasePost from "../../components/Feed/ReleasePost";
-import { mergeReleasesIntoFeed, MAX_FEED_RELEASES } from "../../utils/mergeReleasesIntoFeed";
+import NewReleasesStrip from "../../components/Feed/NewReleasesStrip";
 import YourMusic from "../../components/YourMusic/YourMusic";
 import ArtistPanel from "../../components/ArtistPanel/ArtistPanel";
 import { dropState } from "../../components/YourMusic/DropStatus";
@@ -121,72 +120,69 @@ describe("the landing feed asks for album posts", () => {
   });
 });
 
-describe("catalog new releases in the feed", () => {
-  const post = (id, iso, extra = {}) => ({ id, post_type: "text", created_at: iso, ...extra });
+describe("new releases strip at the top of the feed", () => {
   const release = (album_id, day, extra = {}) => ({
     album_id, album_name: `Album ${album_id}`, artist_id: 3, artist_name: "Kanye West",
     release_date: day, release_type: "album", on_stanbox: false, ...extra,
   });
-  const noon = (day) => new Date(`${day}T12:00:00`).toISOString();
-  const ids = (feed) => feed.map((p) => (p.post_type === "release" ? `r${p.album_id}` : p.id));
+  const mj = { artist_id: 85, artist_name: "Michael Jackson", genre: "Pop", count: 6 };
+  const respond = ({ feed = [], releases = [] }) => (url) => {
+    if (url === "/albums/new-releases") return Promise.resolve({ data: releases });
+    if (url === "/feed/public" || url === "/feed") return Promise.resolve({ data: feed });
+    if (url === "/artists/85") return Promise.resolve({ data: { artist: mj } });
+    if (url.startsWith("/artists?") || url === "/artists") {
+      return Promise.resolve({ data: { artists: [mj], hasMore: false } });
+    }
+    return Promise.resolve({ data: [] });
+  };
 
-  it("goes in by release date, without re-sorting the feed", () => {
-    const feed = [post(1, noon("2026-11-30")), post(2, noon("2026-11-25"))];
-    const out = mergeReleasesIntoFeed(feed, [release(10, "2026-11-27")]);
-    expect(ids(out)).toEqual([1, "r10", 2]);
-    expect(out[1].post_type).toBe("release");
+  it("shows each release as a tile linking to the artist, with its day and type", () => {
+    renderWithProviders(<NewReleasesStrip releases={[release(10, "2026-11-27"), release(11, "2026-11-20", { release_type: "ep" })]} />);
+    expect(screen.getByRole("heading", { name: "New releases" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Album 10 by Kanye West" })).toHaveAttribute("href", "/artist/3");
+    expect(screen.getByText(/Nov 27/)).toBeInTheDocument();
   });
 
-  it("keeps a fan's pinned drops on top", () => {
-    const pinned = { ...drop, is_fan_drop: true, created_at: noon("2026-11-20") };
-    const out = mergeReleasesIntoFeed([pinned, post(1, noon("2026-11-28"))], [release(10, "2026-11-29")]);
-    expect(ids(out)).toEqual([7, "r10", 1]);
-  });
-
-  it("leaves out StanBox drops, which are already full posts", () => {
-    const out = mergeReleasesIntoFeed([drop], [release(7, "2026-11-29", { on_stanbox: true }), release(8, "2026-11-29")]);
-    expect(out.filter((p) => p.post_type === "release").map((p) => p.album_id)).toEqual([8]);
-  });
-
-  it(`adds at most ${MAX_FEED_RELEASES}, the most-stanned ones the API ranked first`, () => {
-    const many = Array.from({ length: 40 }, (_, i) => release(100 + i, "2026-11-20"));
-    const out = mergeReleasesIntoFeed([], many);
-    expect(out).toHaveLength(MAX_FEED_RELEASES);
-    expect(out[0].album_id).toBe(100);
-  });
-
-  it("returns the feed untouched when there are no releases", () => {
-    const feed = [post(1, noon("2026-11-30"))];
-    expect(mergeReleasesIntoFeed(feed, [])).toBe(feed);
-  });
-
-  it("renders compactly with a preview and a link to the artist", () => {
+  it("marks StanBox drops and dates them by when they dropped", () => {
     renderWithProviders(
-      <ul>
-        <ReleasePost post={{ ...release(10, "2026-11-27"), post_type: "release" }} />
-      </ul>
+      <NewReleasesStrip releases={[release(7, null, { on_stanbox: true, dropped_at: "2026-11-29T15:00:00Z" })]} />
     );
-    expect(screen.getByText(/New album/)).toBeInTheDocument();
-    expect(screen.getByText("Album 10")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Preview Album 10" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View album" })).toHaveAttribute("href", "/artist/3");
+    expect(screen.getByText("On StanBox")).toBeInTheDocument();
+    expect(screen.getByText(/Nov 29/)).toBeInTheDocument();
   });
 
-  it("show up in the landing feed for guests", async () => {
-    const mj = { artist_id: 85, artist_name: "Michael Jackson", genre: "Pop", count: 6 };
-    axiosInstance.get.mockImplementation((url) => {
-      if (url === "/albums/new-releases") return Promise.resolve({ data: [release(10, "2026-11-27")] });
-      if (url === "/artists/85") return Promise.resolve({ data: { artist: mj } });
-      if (url.startsWith("/artists?") || url === "/artists") {
-        return Promise.resolve({ data: { artists: [mj], hasMore: false } });
-      }
-      return Promise.resolve({ data: [] });
-    });
+  it("renders nothing without releases", () => {
+    const { container } = renderWithProviders(<NewReleasesStrip releases={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("sits in the feed box once, instead of one post per release", async () => {
+    axiosInstance.get.mockImplementation(
+      respond({ feed: [drop], releases: [release(10, "2026-11-27"), release(11, "2026-11-26")] })
+    );
     renderWithProviders(<ArtistPanel />, { preloadedState: { artists: { artists: [mj] } } });
 
-    expect(await screen.findByLabelText("New album: Album 10 by Kanye West")).toBeInTheDocument();
-    // The standalone landing row is gone.
-    expect(screen.queryByRole("heading", { name: "New releases" })).not.toBeInTheDocument();
+    const strip = await screen.findByRole("region", { name: "New releases" });
+    expect(within(strip).getAllByRole("listitem")).toHaveLength(2);
+    // Releases are no longer posts in the feed list.
+    expect(screen.queryByLabelText(/^New album:/)).not.toBeInTheDocument();
+    // The artist's drop is still a full post.
+    expect(screen.getByText(/dropped a new EP/)).toBeInTheDocument();
+  });
+
+  it("shows for guests even before there are posts", async () => {
+    axiosInstance.get.mockImplementation(respond({ releases: [release(10, "2026-11-27")] }));
+    renderWithProviders(<ArtistPanel />, { preloadedState: { artists: { artists: [mj] } } });
+    expect(await screen.findByRole("region", { name: "New releases" })).toBeInTheDocument();
+  });
+
+  it("hides on the Video filter", async () => {
+    axiosInstance.get.mockImplementation(respond({ releases: [release(10, "2026-11-27")] }));
+    renderWithProviders(<ArtistPanel />, { preloadedState: { artists: { artists: [mj] } } });
+    await screen.findByRole("region", { name: "New releases" });
+    fireEvent.click(screen.getByRole("button", { name: "Video" }));
+    expect(screen.queryByRole("region", { name: "New releases" })).not.toBeInTheDocument();
   });
 });
 
