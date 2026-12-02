@@ -1,0 +1,96 @@
+/* New releases strip at the top of the feed (Story 49). Compact tiles in
+   one sideways lane so it costs one row of the feed, not one row each. */
+.strip {
+  margin: 0 0 0.75rem;
+  padding: 0 0 0.6rem;
+  border-bottom: 1px solid #1e3450;
+}
+
+.title {
+  margin: 0 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.lane {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0 0 0.35rem;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent, #0077b6) transparent;
+}
+
+.tile {
+  flex-shrink: 0;
+  width: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  scroll-snap-align: start;
+}
+
+.coverLink {
+  position: relative;
+  display: block;
+}
+
+.cover {
+  width: 104px;
+  height: 104px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+  background: #0a1420;
+}
+
+/* Cyan, not chartreuse: chartreuse is reserved for CTAs, rank #1 and "New". */
+.onStanbox {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  background: var(--color-accent, #0077b6);
+  color: #fff;
+}
+
+.name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artist {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #8899aa);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artist:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--color-text-secondary, #8899aa);
+}

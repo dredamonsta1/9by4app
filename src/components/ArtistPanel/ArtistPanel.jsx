@@ -41,8 +41,7 @@ import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import LyricAnnotationCard from "../Lyrics/LyricAnnotationCard";
 import { annotationFromFeedPost } from "../../utils/lyricsApi";
 import AlbumDropPost from "../Feed/AlbumDropPost";
-import ReleasePost from "../Feed/ReleasePost";
-import { mergeReleasesIntoFeed } from "../../utils/mergeReleasesIntoFeed";
+import NewReleasesStrip from "../Feed/NewReleasesStrip";
 
 const FEED_PARAMS = { include: "album" };
 
@@ -522,7 +521,7 @@ const ArtistPanel = () => {
   const [artist, setArtist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [globalFeed, setGlobalFeed] = useState([]);
-  // Catalog new releases, mixed into the feed as posts (Story 49). Kept
+  // New releases for the strip at the top of the feed (Story 49). Kept
   // apart from globalFeed so deletes, blocks and refetches never touch them.
   const [newReleases, setNewReleases] = useState([]);
   const [feedFilter, setFeedFilter] = useState("all");
@@ -720,7 +719,7 @@ const ArtistPanel = () => {
   const feedFiltered =
     feedFilter === "video"
       ? globalFeed.filter((p) => p.post_type === "video")
-      : mergeReleasesIntoFeed(globalFeed, newReleases);
+      : globalFeed;
 
   const handleNeedMore = useCallback(() => {
     if (artistsLoadingMore || !artistsHasMore) return;
@@ -1079,6 +1078,7 @@ const ArtistPanel = () => {
             )}
 
             <div className={styles.boxScroll}>
+              {feedFilter !== "video" && <NewReleasesStrip releases={newReleases} />}
               {!isLoggedIn && feedFiltered.length === 0 ? (
                 <div className={styles.emptyState}>
                   <p>Log in to see the feed.</p>
@@ -1102,9 +1102,7 @@ const ArtistPanel = () => {
                   )}
                   <ul className={styles.feedList}>
                   {feedFiltered.map((post, idx) =>
-                    post.post_type === "release" ? (
-                      <ReleasePost key={`release-${post.album_id}`} post={post} />
-                    ) : post.post_type === "album" ? (
+                    post.post_type === "album" ? (
                       // Album ids and post ids are separate sequences.
                       <AlbumDropPost key={`album-${post.album_id}`} post={post} />
                     ) : (
