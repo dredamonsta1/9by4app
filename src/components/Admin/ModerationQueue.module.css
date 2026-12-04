@@ -141,3 +141,26 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Flagged photo posts: the caption is what was flagged, but the photo is
+   shown too so the call is made on the whole post. */
+.typeTag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-default);
+  color: var(--color-text-secondary);
+}
+
+.photo {
+  display: block;
+  max-width: 240px;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
+  background: #0a1420;
+}

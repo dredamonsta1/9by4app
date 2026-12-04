@@ -1,7 +1,12 @@
 // src/components/Admin/ModerationQueue.jsx
 import React, { useState, useEffect } from "react";
 import axiosInstance from "../../utils/axiosInstance";
+import { resolveImageUrl } from "../../utils/imageUrl";
 import styles from "./ModerationQueue.module.css";
+
+// Text and photo posts are numbered separately, so a post is only
+// identified by its type and id together.
+const postKey = (post) => `${post.post_type ?? "text"}-${post.post_id}`;
 
 const ModerationQueue = ({ onCountChange }) => {
   const [posts, setPosts] = useState([]);
@@ -11,7 +16,8 @@ const ModerationQueue = ({ onCountChange }) => {
   const fetchQueue = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.get("/admin/moderation-queue");
+      // Photos only come back when asked for: their ids overlap text posts'.
+      const res = await axiosInstance.get("/admin/moderation-queue", { params: { include: "image" } });
       setPosts(res.data);
       if (onCountChange) onCountChange(res.data.length);
     } catch (err) {
@@ -25,11 +31,15 @@ const ModerationQueue = ({ onCountChange }) => {
     fetchQueue();
   }, []);
 
-  const handleAction = async (postId, action) => {
-    setActionLoading(postId);
+  const handleAction = async (post, action) => {
+    const key = postKey(post);
+    setActionLoading(key);
     try {
-      await axiosInstance.patch(`/admin/moderation-queue/${postId}`, { action });
-      setPosts((prev) => prev.filter((p) => p.post_id !== postId));
+      await axiosInstance.patch(`/admin/moderation-queue/${post.post_id}`, {
+        action,
+        post_type: post.post_type ?? "text",
+      });
+      setPosts((prev) => prev.filter((p) => postKey(p) !== key));
       if (onCountChange) onCountChange((c) => Math.max(0, c - 1));
     } catch (err) {
       console.error(`Failed to ${action} post`, err);
@@ -64,36 +74,52 @@ const ModerationQueue = ({ onCountChange }) => {
         <p className={styles.emptyState}>No flagged posts — all clear.</p>
       ) : (
         <div className={styles.postList}>
-          {posts.map((post) => (
-            <div key={post.post_id} className={styles.postCard}>
-              <div className={styles.postMeta}>
-                <span className={styles.username}>{post.username}</span>
-                <span className={styles.timestamp}>{formatTime(post.created_at)}</span>
+          {posts.map((post) => {
+            const key = postKey(post);
+            const busy = actionLoading === key;
+            const isPhoto = post.post_type === "image";
+            return (
+              <div key={key} className={styles.postCard}>
+                <div className={styles.postMeta}>
+                  <span className={styles.username}>{post.username}</span>
+                  {isPhoto && <span className={styles.typeTag}>Photo</span>}
+                  <span className={styles.timestamp}>{formatTime(post.created_at)}</span>
+                </div>
+                {isPhoto && post.image_url && (
+                  <a href={resolveImageUrl(post.image_url)} target="_blank" rel="noopener noreferrer">
+                    <img
+                      src={resolveImageUrl(post.image_url)}
+                      alt={`Photo posted by ${post.username}`}
+                      className={styles.photo}
+                      loading="lazy"
+                    />
+                  </a>
+                )}
+                {post.content && <p className={styles.postContent}>{truncate(post.content)}</p>}
+                {post.moderation_reason && (
+                  <p className={styles.flagReason}>
+                    <span className={styles.flagLabel}>Flag reason:</span> {post.moderation_reason}
+                  </p>
+                )}
+                <div className={styles.actions}>
+                  <button
+                    className={styles.approveBtn}
+                    disabled={busy}
+                    onClick={() => handleAction(post, "approve")}
+                  >
+                    {busy ? "..." : "Approve"}
+                  </button>
+                  <button
+                    className={styles.removeBtn}
+                    disabled={busy}
+                    onClick={() => handleAction(post, "remove")}
+                  >
+                    {busy ? "..." : "Remove"}
+                  </button>
+                </div>
               </div>
-              <p className={styles.postContent}>{truncate(post.content)}</p>
-              {post.moderation_reason && (
-                <p className={styles.flagReason}>
-                  <span className={styles.flagLabel}>Flag reason:</span> {post.moderation_reason}
-                </p>
-              )}
-              <div className={styles.actions}>
-                <button
-                  className={styles.approveBtn}
-                  disabled={actionLoading === post.post_id}
-                  onClick={() => handleAction(post.post_id, "approve")}
-                >
-                  {actionLoading === post.post_id ? "..." : "Approve"}
-                </button>
-                <button
-                  className={styles.removeBtn}
-                  disabled={actionLoading === post.post_id}
-                  onClick={() => handleAction(post.post_id, "remove")}
-                >
-                  {actionLoading === post.post_id ? "..." : "Remove"}
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
