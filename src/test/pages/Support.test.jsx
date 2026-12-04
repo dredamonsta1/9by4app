@@ -74,4 +74,13 @@ describe("Support", () => {
     expect(screen.getAllByText("On the web").length).toBeGreaterThanOrEqual(4);
     expect(screen.getAllByText("In the iOS app").length).toBe(screen.getAllByText("On the web").length);
   });
+
+  it("points copyright complaints to the DMCA agent and the Terms", () => {
+    const { container } = renderSupport();
+    const section = container.querySelector("section#copyright");
+
+    expect(section.textContent).toMatch(/takedown notice to our copyright agent at copyright@onstanbox\.com/);
+    expect(section.textContent).toMatch(/counter-notice/);
+    expect(screen.getByRole("link", { name: /Terms §16/ })).toHaveAttribute("href", "/terms#copyright");
+  });
 });

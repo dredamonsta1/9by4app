@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import TermsOfUse from "../../pages/TermsOfUse/TermsOfUse";
+import TermsOfUse, { DMCA_AGENT } from "../../pages/TermsOfUse/TermsOfUse";
 
 // The Terms drifted out of sync with the product once already: §9 described
 // a Creator subscription with recurring charges for months after that model
@@ -75,5 +75,48 @@ describe("TermsOfUse", () => {
     const { container } = render(<TermsOfUse />);
 
     expect(container.textContent).not.toMatch(/crates\.fyi/i);
+  });
+
+  // The DMCA safe harbor needs the designated agent's details on our own
+  // site, matching the Copyright Office directory (DMCA-1088451), plus a
+  // repeat-infringer policy and the notice and counter-notice process.
+  it("names the registered DMCA agent with full contact details", () => {
+    const { container } = render(<TermsOfUse />);
+    const section = container.querySelector("section#copyright");
+    const text = section.textContent;
+
+    expect(section.querySelector("h2").textContent).toBe("16. Copyright Infringement (DMCA)");
+    expect(DMCA_AGENT).toEqual({
+      registration: "DMCA-1088451",
+      name: "Copyright Agent, StanBox",
+      address: "125-14 Irwin Pl, Jamaica, NY 11434",
+      phone: "(347) 594-6855",
+      email: "copyright@onstanbox.com",
+    });
+    for (const value of Object.values(DMCA_AGENT)) expect(text).toContain(value);
+  });
+
+  it("explains notices, counter-notices and repeat infringers", () => {
+    const { container } = render(<TermsOfUse />);
+    const text = container.querySelector("section#copyright").textContent;
+
+    expect(text).toMatch(/under penalty of perjury, that the information in your notice is accurate/);
+    expect(text).toMatch(/good-faith belief that the use is not authorized/);
+    expect(text).toMatch(/counter-notice/);
+    expect(text).toMatch(/consent to the jurisdiction of the federal district court/);
+    expect(text).toMatch(/terminate the accounts of users who repeatedly infringe/);
+    expect(container.textContent).toMatch(/see section 16 for how to send a notice/);
+  });
+
+  it("scrolls to a section named in the link's hash", () => {
+    const scrollIntoView = vi.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    window.history.pushState({}, "", "/terms#copyright");
+
+    render(<TermsOfUse />);
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0].id).toBe("copyright");
+    window.history.pushState({}, "", "/");
   });
 });

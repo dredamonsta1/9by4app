@@ -1,7 +1,20 @@
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./TermsOfUse.module.css";
 
-const LAST_UPDATED = "December 1, 2026";
+const LAST_UPDATED = "December 4, 2026";
+
+// StanBox's DMCA designated agent, exactly as registered with the U.S.
+// Copyright Office (DMCA-1088451, effective 2026-12-04, expires 2029-12-04
+// unless renewed). The safe harbor needs these details both in the Office's
+// directory and on our own site, so if the registration is amended, change
+// this to match. /support shows the same agent.
+export const DMCA_AGENT = {
+  registration: "DMCA-1088451",
+  name: "Copyright Agent, StanBox",
+  address: "125-14 Irwin Pl, Jamaica, NY 11434",
+  phone: "(347) 594-6855",
+  email: "copyright@onstanbox.com",
+};
 
 const sections = [
   {
@@ -34,7 +47,7 @@ const sections = [
   },
   {
     title: "8. Intellectual Property",
-    body: `The stanbox name, logo, design, and platform software are the exclusive property of stanbox and are protected by applicable intellectual property laws. Nothing in these Terms grants you any right to use stanbox's trademarks, logos, or proprietary content without our prior written consent.\n\nIf you believe content on the Platform infringes your copyright, please submit a notice to us with sufficient detail to identify the allegedly infringing material and your contact information.`,
+    body: `The stanbox name, logo, design, and platform software are the exclusive property of stanbox and are protected by applicable intellectual property laws. Nothing in these Terms grants you any right to use stanbox's trademarks, logos, or proprietary content without our prior written consent.\n\nIf you believe content on the Platform infringes your copyright, see section 16 for how to send a notice to our designated agent.`,
   },
   {
     title: "9. Buying Music and Payments",
@@ -65,38 +78,70 @@ const sections = [
     body: `We may update these Terms from time to time. When we do, we will revise the "Last Updated" date at the top of this page. If changes are material, we will notify you via the Platform or by email. Continued use of the Platform after changes take effect constitutes your acceptance of the revised Terms.`,
   },
   {
-    title: "16. Contact",
-    body: `If you have questions about these Terms or wish to report a violation, please contact us through the Platform or reach out to the stanbox team directly.`,
+    id: "copyright",
+    title: "16. Copyright Infringement (DMCA)",
+    body: `We respect copyright and respond to notices of alleged infringement under the Digital Millennium Copyright Act (17 U.S.C. § 512). Our designated agent is registered with the U.S. Copyright Office (registration ${DMCA_AGENT.registration}):
+
+${DMCA_AGENT.name}
+${DMCA_AGENT.address}
+Phone: ${DMCA_AGENT.phone}
+Email: ${DMCA_AGENT.email}
+
+To report infringement, send our agent a written notice that includes: (1) your physical or electronic signature; (2) identification of the copyrighted work you claim is infringed, or a representative list if several works are involved; (3) identification of the material you claim is infringing, with enough information for us to find it on the Platform, such as the link to the post, profile, album or track; (4) your name, address, telephone number and email address; (5) a statement that you have a good-faith belief that the use is not authorized by the copyright owner, its agent or the law; and (6) a statement, under penalty of perjury, that the information in your notice is accurate and that you are the copyright owner or are authorized to act on the owner's behalf.
+
+When we receive a valid notice, we will remove or disable access to the material and tell the person who posted it. Knowingly misrepresenting that material is infringing can make you liable for damages (17 U.S.C. § 512(f)).
+
+If you believe material you posted was removed by mistake or misidentification, you may send our agent a counter-notice that includes: (1) your physical or electronic signature; (2) identification of the material that was removed and where it appeared before it was removed; (3) a statement, under penalty of perjury, that you have a good-faith belief the material was removed as a result of mistake or misidentification; and (4) your name, address and telephone number, and a statement that you consent to the jurisdiction of the federal district court for the judicial district in which your address is located (or, if your address is outside the United States, any judicial district in which stanbox may be found) and that you will accept service of process from the person who sent the original notice or their agent. We will send your counter-notice to the person who sent the original notice. Unless they tell us within 10 business days that they have filed a court action to stop the infringement, we may restore the material 10 to 14 business days after we receive your counter-notice.
+
+We will, in appropriate circumstances, terminate the accounts of users who repeatedly infringe copyright.
+
+This address is for copyright notices only. For anything else, see section 17.`,
+  },
+  {
+    title: "17. Contact",
+    body: `If you have questions about these Terms or wish to report a violation, email support@onstanbox.com.`,
   },
 ];
 
-const TermsOfUse = () => (
-  <div className={styles.page}>
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Terms of Use</h1>
-        <p className={styles.meta}>Last updated: {LAST_UPDATED}</p>
-        <p className={styles.intro}>
-          Welcome to stanbox — a music platform where fans rank the artists
-          they care about and artists sell their work directly. Please read
-          these Terms carefully before using the Platform.
-        </p>
-      </header>
+// Links like /terms#copyright arrive by client-side navigation, which
+// doesn't scroll to the anchor on its own.
+const useScrollToHash = () => {
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+};
 
-      <div className={styles.sections}>
-        {sections.map((section) => (
-          <section key={section.title} className={styles.section}>
-            <h2 className={styles.sectionTitle}>{section.title}</h2>
-            {section.body.split("\n\n").map((paragraph, i) => (
-              <p key={i} className={styles.body}>
-                {paragraph}
-              </p>
-            ))}
-          </section>
-        ))}
+const TermsOfUse = () => {
+  useScrollToHash();
+  return (
+    <div className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>Terms of Use</h1>
+          <p className={styles.meta}>Last updated: {LAST_UPDATED}</p>
+          <p className={styles.intro}>
+            Welcome to stanbox — a music platform where fans rank the artists
+            they care about and artists sell their work directly. Please read
+            these Terms carefully before using the Platform.
+          </p>
+        </header>
+
+        <div className={styles.sections}>
+          {sections.map((section) => (
+            <section key={section.title} id={section.id} className={styles.section}>
+              <h2 className={styles.sectionTitle}>{section.title}</h2>
+              {section.body.split("\n\n").map((paragraph, i) => (
+                <p key={i} className={styles.body}>
+                  {paragraph}
+                </p>
+              ))}
+            </section>
+          ))}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default TermsOfUse;

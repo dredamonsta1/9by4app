@@ -4,6 +4,7 @@ import styles from "./Support.module.css";
 import { ONBOARDING_TARGET } from "../../components/OnboardingChecklist/OnboardingChecklist";
 import { CRATE_MIN, CRATE_MAX } from "../../components/CrateShare/CrateShare";
 import { MAX_PICKS } from "../../components/QuarterlyPicks/QuarterlyPicks";
+import { DMCA_AGENT } from "../TermsOfUse/TermsOfUse";
 
 // The App Store Connect Support URL points here, and Apple expects it to
 // lead to real help and a way to reach us — the landing page has neither.
@@ -173,6 +174,21 @@ const sections = [
     ],
   },
   {
+    id: "copyright",
+    title: "Copyright and takedowns",
+    blocks: [
+      {
+        p: `If something on StanBox uses your music, lyrics, photos or other work without permission, send a takedown notice to our copyright agent at ${DMCA_AGENT.email}. If your post was taken down and you think that was a mistake, you can send a counter-notice to the same address.`,
+      },
+      {
+        link: { to: "/terms#copyright", label: "What to include, and our agent's full contact details (Terms §16)" },
+      },
+      {
+        p: `Use ${DMCA_AGENT.email} for copyright notices only. For anything else, write to ${SUPPORT_EMAIL}.`,
+      },
+    ],
+  },
+  {
     id: "delete-account",
     title: "Deleting your account",
     blocks: [
@@ -213,6 +229,13 @@ const Block = ({ block }) => {
     );
   }
   if (block.platforms) return <Platforms {...block.platforms} />;
+  if (block.link) {
+    return (
+      <p className={styles.body}>
+        <Link to={block.link.to}>{block.link.label}</Link>
+      </p>
+    );
+  }
   return <p className={styles.body}>{block.p}</p>;
 };
 
