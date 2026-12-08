@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render as rtlRender, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
-import QuarterlyPicks from "../../components/QuarterlyPicks/QuarterlyPicks";
+import QuarterlyPicks, { filterBallot, searchKey } from "../../components/QuarterlyPicks/QuarterlyPicks";
 import { quarterLabel, quarterMonths, lockLabel } from "../../hooks/useQuarterlyPicks";
 
 vi.mock("../../utils/axiosInstance", () => ({
@@ -297,6 +297,94 @@ describe("QuarterlyPicks — editing", () => {
     await openPicker(user);
 
     expect(await screen.findByText(/nothing is listed for this quarter yet/i)).toBeInTheDocument();
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+  });
+});
+
+describe("QuarterlyPicks — ballot search", () => {
+  const openPicker = async (user) => {
+    await user.click(await screen.findByRole("button", { name: /make your picks|edit picks/i }));
+  };
+
+  const ballot = [
+    album(10, "NITROUS", "Don Toliver"),
+    album(11, "Playaz Only Live Once", "2 Chainz"),
+    album(12, "COWBOY CARTER", "Beyoncé"),
+  ];
+
+  it("narrows the ballot by album or artist", async () => {
+    const user = userEvent.setup({ delay: null });
+    mockApi({ picks: [], albums: ballot });
+    render(<QuarterlyPicks editable />);
+    await openPicker(user);
+
+    await user.type(await screen.findByRole("searchbox"), "toliver");
+
+    const list = screen.getByRole("list", { name: /albums released this quarter/i });
+    expect(within(list).getByRole("button", { name: /NITROUS/ })).toBeInTheDocument();
+    expect(within(list).queryByRole("button", { name: /Playaz/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps a pick made before the search, and picks from the filtered list", async () => {
+    const user = userEvent.setup({ delay: null });
+    mockApi({ picks: [], albums: ballot });
+    render(<QuarterlyPicks editable />);
+    await openPicker(user);
+
+    await user.click(await screen.findByRole("button", { name: /COWBOY CARTER/ }));
+    await user.type(screen.getByRole("searchbox"), "2 chainz");
+    await user.click(screen.getByRole("button", { name: /Playaz/ }));
+    await user.click(screen.getByRole("button", { name: /save picks/i }));
+
+    await waitFor(() => expect(axiosInstance.put).toHaveBeenCalled());
+    expect(axiosInstance.put.mock.calls[0][1].album_ids).toEqual([12, 11]);
+  });
+
+  it("says when nothing matches", async () => {
+    const user = userEvent.setup({ delay: null });
+    mockApi({ picks: [], albums: ballot });
+    render(<QuarterlyPicks editable />);
+    await openPicker(user);
+
+    await user.type(await screen.findByRole("searchbox"), "zzz");
+
+    expect(screen.getByRole("status")).toHaveTextContent(/no album this quarter matches/i);
+  });
+
+  it("clears the search when the picker closes", async () => {
+    const user = userEvent.setup({ delay: null });
+    mockApi({ picks: [], albums: ballot });
+    render(<QuarterlyPicks editable />);
+    await openPicker(user);
+    await user.type(await screen.findByRole("searchbox"), "toliver");
+    await user.click(screen.getByRole("button", { name: /cancel/i }));
+
+    await openPicker(user);
+
+    expect(await screen.findByRole("searchbox")).toHaveValue("");
+    expect(await screen.findByRole("button", { name: /Playaz/ })).toBeInTheDocument();
+  });
+});
+
+describe("ballot search matching", () => {
+  it("ignores case, accents and punctuation", () => {
+    expect(searchKey("Beyoncé")).toBe("beyonce");
+    expect(searchKey("JAY-Z")).toBe("jay z");
+    const albums = [
+      { album_name: "COWBOY CARTER", artist_name: "Beyoncé" },
+      { album_name: "4:44", artist_name: "JAY-Z" },
+    ];
+    expect(filterBallot(albums, "beyonce")).toHaveLength(1);
+    expect(filterBallot(albums, "jay z")[0].album_name).toBe("4:44");
+  });
+
+  it("needs every word, in any order and across title and artist", () => {
+    const albums = [
+      { album_name: "NITROUS", artist_name: "Don Toliver" },
+      { album_name: "Don't Stop", artist_name: "Someone" },
+    ];
+    expect(filterBallot(albums, "nitrous don")).toHaveLength(1);
+    expect(filterBallot(albums, "  ")).toHaveLength(2);
   });
 });
 
