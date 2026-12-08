@@ -15,6 +15,30 @@ import styles from "./QuarterlyPicks.module.css";
 
 export const MAX_PICKS = 5;
 
+/**
+ * Search text in a form both sides can match on: lower case, accents
+ * dropped and punctuation turned to spaces, so "beyonce" finds "Beyoncé"
+ * and "jay z" finds "JAY-Z". Stylized names stay as stored; this is only
+ * for matching.
+ */
+export const searchKey = (text) =>
+  (text ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9$]+/g, " ")
+    .trim();
+
+/** Ballot albums whose title or artist contains every word of the query. */
+export const filterBallot = (albums, query) => {
+  const words = searchKey(query).split(" ").filter(Boolean);
+  if (words.length === 0) return albums;
+  return albums.filter((a) => {
+    const hay = searchKey(`${a.album_name} ${a.artist_name}`);
+    return words.every((w) => hay.includes(w));
+  });
+};
+
 const artFor = (album) =>
   resolveImageUrl(
     album?.album_image_url,
@@ -59,6 +83,9 @@ const QuarterlyPicks = ({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState([]);
   const [saving, setSaving] = useState(false);
+  // The ballot is every album of the quarter (hundreds by its end), so
+  // scrolling for one is hopeless; this filters what's already loaded.
+  const [query, setQuery] = useState("");
 
   const locked = data?.locked ?? false;
   const canEdit = editable && isOwn && !locked;
@@ -78,6 +105,16 @@ const QuarterlyPicks = ({
   useEffect(() => {
     if (editing) setDraft((data?.picks ?? []).map((p) => p.album_id));
   }, [editing, data]);
+
+  // A search from last time shouldn't hide albums when the picker reopens.
+  useEffect(() => {
+    if (!editing) setQuery("");
+  }, [editing]);
+
+  const shownAlbums = useMemo(
+    () => filterBallot(ballot?.albums ?? [], query),
+    [ballot, query],
+  );
 
   const draftAlbums = useMemo(() => {
     const byId = new Map();
@@ -322,6 +359,16 @@ const QuarterlyPicks = ({
                 Albums released this quarter
                 {ballot?.albums?.length ? ` (${ballot.albums.length})` : ""}
               </p>
+              {(ballot?.albums?.length ?? 0) > 0 && (
+                <input
+                  type="search"
+                  className={styles.search}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search albums or artists"
+                  aria-label="Search albums released this quarter"
+                />
+              )}
               {ballotLoading && (
                 <p className={styles.muted}>Loading albums…</p>
               )}
@@ -334,11 +381,19 @@ const QuarterlyPicks = ({
                     as they land.
                   </p>
                 )}
+              {query.trim() !== "" &&
+                (ballot?.albums?.length ?? 0) > 0 &&
+                shownAlbums.length === 0 && (
+                  <p className={styles.muted} role="status">
+                    No album this quarter matches “{query.trim()}”. New
+                    releases can take a few days to reach the ballot.
+                  </p>
+                )}
               <ul
                 className={styles.ballotList}
                 aria-label="Albums released this quarter"
               >
-                {(ballot?.albums ?? []).map((a) => {
+                {shownAlbums.map((a) => {
                   const picked = draft.includes(a.album_id);
                   return (
                     <li key={a.album_id}>
