@@ -250,6 +250,22 @@
 
 /* Safari and Chrome render date inputs on a white canvas by default, which
    reads as a broken field against the dark form. */
+.fileInput {
+  color: #b3b3b3;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.fileInput::file-selector-button {
+  margin-right: 0.6rem;
+  background: transparent;
+  color: #b3b3b3;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .input[type="date"] {
   color-scheme: dark;
 }
