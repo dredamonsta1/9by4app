@@ -30,12 +30,17 @@ const FirstRunGate = () => {
   const list = useSelector((state) => state.profileList.list);
   const loaded = useSelector((state) => state.profileList.loaded);
   const loading = useSelector((state) => state.profileList.loading);
+  const failed = useSelector((state) => !!state.profileList.error);
 
   // The gate can't decide anything until it knows the artist count, and
   // outside ProfilePage/ArtistPanel nothing fetches it.
   useEffect(() => {
-    if (user && !loaded && !loading) dispatch(fetchProfileList());
-  }, [dispatch, user, loaded, loading]);
+    // Not after a failure: loading goes false while loaded stays false, so
+    // this would fetch again at once, forever (thousands of requests and a
+    // frozen page, 2026-12-14). A page that fetches the list itself clears
+    // the error and tries again.
+    if (user && !loaded && !loading && !failed) dispatch(fetchProfileList());
+  }, [dispatch, user, loaded, loading, failed]);
 
   useEffect(() => {
     if (!user || !loaded || pathname !== "/") return;
