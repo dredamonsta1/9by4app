@@ -600,23 +600,37 @@
   cursor: default;
 }
 
+/* One continuous stream, like X and Threads: no cards and no gaps, just a
+   hairline between posts. The list bleeds past .boxScroll's padding so the
+   lines run edge to edge; rows put that padding back. Media inside a post
+   keeps its own rounded corners. The divider rules sit on the list so they
+   also cover AlbumDropPost rows, which come from another CSS module. */
 .feedList {
   list-style: none;
-  margin: 0;
+  margin: 0 -0.85rem;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+}
+
+.feedList > li {
+  border-bottom: 1px solid #1e3450;
+  transition: background-color 0.15s ease;
+}
+
+.feedList > li:last-child {
+  border-bottom: none;
+}
+
+.feedList > li:hover {
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .feedRow {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 0.65rem 0.75rem;
-  background: rgba(10, 20, 32, 0.5);
-  border: 1px solid #1e3450;
-  border-radius: 8px;
+  padding: 0.85rem;
 }
 
 .feedHead {

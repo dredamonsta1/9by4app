@@ -1,13 +1,11 @@
-/* Album drop card in the feed (Story 49). Same shell as .feedRow in
-   ArtistPanel.module.css, with a larger cover since the cover is the post. */
+/* Album drop post in the feed (Story 49). Same shell as .feedRow in
+   ArtistPanel.module.css (no card; .feedList draws the dividers), with a
+   larger cover since the cover is the post. */
 .row {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.65rem 0.75rem;
-  background: rgba(10, 20, 32, 0.5);
-  border: 1px solid #1e3450;
-  border-radius: 8px;
+  padding: 0.85rem;
 }
 
 .head {
