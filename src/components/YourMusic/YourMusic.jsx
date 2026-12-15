@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import DropStatus from "./DropStatus";
 import { toast } from "react-toastify";
 import axiosInstance from "../../utils/axiosInstance";
-import { resolveImageUrl } from "../../utils/imageUrl";
 import {
   loadCloudinaryWidgetScript,
   STANBOX_WIDGET_PALETTE,
 } from "../../utils/cloudinaryUploadWidget";
 import TrackList from "./TrackList";
+import AlbumCoverEditor from "./AlbumCoverEditor";
+import { COVER_ACCEPT, coverFileProblem, uploadAlbumCover } from "../../utils/albumCover";
 import styles from "./YourMusic.module.css";
 import { RELEASE_TYPE_LABEL } from "../../utils/releaseType";
 
@@ -66,6 +67,10 @@ const YourMusic = () => {
 
   // Create-new-release form state.
   const [createOpen, setCreateOpen] = useState(false);
+  // A cover picked in the create form. Uploaded once the album exists,
+  // since the upload is signed for a specific album.
+  const [createCover, setCreateCover] = useState(null);
+  const createCoverRef = useRef(null);
   const [createForm, setCreateForm] = useState({
     album_name: "",
     year: String(CURRENT_YEAR),
@@ -280,7 +285,17 @@ const YourMusic = () => {
       announce: true,
       drop_at: "",
     });
+    setCreateCover(null);
+    if (createCoverRef.current) createCoverRef.current.value = "";
   };
+
+  // Merges new cover fields into one album in the list.
+  const applyCover = useCallback((fields) => {
+    if (!fields?.album_id) return;
+    setAlbums((prev) =>
+      prev.map((x) => (x.album_id === fields.album_id ? { ...x, ...fields } : x))
+    );
+  }, []);
 
   const handleCreate = async (e) => {
     e?.preventDefault?.();
@@ -311,6 +326,12 @@ const YourMusic = () => {
       toast.error("Album image URL must start with http(s)://, or leave it blank.");
       return;
     }
+    // Checked before creating, so a bad file doesn't leave a coverless album.
+    const coverProblem = createCover ? coverFileProblem(createCover) : null;
+    if (coverProblem) {
+      toast.error(coverProblem);
+      return;
+    }
     // datetime-local is the artist's local time; toISOString carries it to
     // the server unambiguously. A schedule only matters if it's announced.
     let dropAt = null;
@@ -329,7 +350,8 @@ const YourMusic = () => {
         album_name: name,
         year: yearInt,
         release_date: createForm.release_date || null,
-        album_image_url: imageRaw || null,
+        // An uploaded file wins over a pasted link.
+        album_image_url: createCover ? null : imageRaw || null,
         release_type: createForm.release_type,
         announce: createForm.announce,
         drop_at: dropAt,
@@ -347,6 +369,16 @@ const YourMusic = () => {
             dirty: false,
           },
         }));
+      }
+      // The album exists now; a failed cover upload mustn't hide that.
+      if (created && createCover) {
+        try {
+          applyCover(await uploadAlbumCover(created.album_id, createCover));
+        } catch (coverErr) {
+          toast.error(
+            `"${name}" was added, but the cover didn't upload: ${coverErr.message} Try again from the album below.`
+          );
+        }
       }
       resetCreateForm();
       setCreateOpen(false);
@@ -493,7 +525,21 @@ const YourMusic = () => {
                 </span>
               </label>
               <label className={`${styles.field} ${styles.fieldWide}`}>
-                <span className={styles.fieldLabel}>Cover image URL (optional)</span>
+                <span className={styles.fieldLabel}>Cover image (optional)</span>
+                <input
+                  ref={createCoverRef}
+                  type="file"
+                  accept={COVER_ACCEPT}
+                  className={styles.fileInput}
+                  onChange={(e) => setCreateCover(e.target.files?.[0] ?? null)}
+                  disabled={creating}
+                />
+                <span className={styles.fieldHint}>
+                  JPG, PNG or WebP · at least 500×500 · up to 10 MB
+                </span>
+              </label>
+              <label className={`${styles.field} ${styles.fieldWide}`}>
+                <span className={styles.fieldLabel}>Or a cover image link</span>
                 <input
                   type="url"
                   className={styles.input}
@@ -502,7 +548,7 @@ const YourMusic = () => {
                   onChange={(e) =>
                     setCreateForm((f) => ({ ...f, album_image_url: e.target.value }))
                   }
-                  disabled={creating}
+                  disabled={creating || !!createCover}
                 />
               </label>
               <div className={`${styles.field} ${styles.fieldWide}`}>
@@ -580,11 +626,7 @@ const YourMusic = () => {
 
             return (
               <li key={a.album_id} className={styles.row}>
-                <img
-                  src={resolveImageUrl(a.album_image_url, "https://via.placeholder.com/64?text=♪")}
-                  alt={a.album_name}
-                  className={styles.cover}
-                />
+                <AlbumCoverEditor album={a} onChanged={applyCover} />
                 <div className={styles.rowMain}>
                   <div className={styles.rowHeader}>
                     <span className={styles.albumName}>{a.album_name}</span>
