@@ -26,6 +26,11 @@ const GENRES = [
 // Counted against production the same day:
 //   East Coast 1783 · NY 1231 · South 553 · West Coast 543
 //   Midwest 459 · Georgia 115 · UK 80 · LA 12
+//
+// 2026-12-19 (Story 25): states are stored as full names now and the API
+// matches a state's code and name alike. "LA" was relabelled "Louisiana":
+// it always meant the state (Cajun and zydeco artists), not Los Angeles,
+// and there is no city column. NY 1381 · Georgia 143 · Louisiana 37 · UK 80.
 const REGIONS = [
   "East Coast",
   "West Coast",
@@ -33,7 +38,7 @@ const REGIONS = [
   "Midwest",
   "NY",
   "Georgia",
-  "LA",
+  "Louisiana",
   "UK",
 ];
 

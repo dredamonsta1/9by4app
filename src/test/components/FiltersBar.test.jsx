@@ -98,8 +98,13 @@ describe("FiltersBar regions", () => {
     // NY 1231, Georgia 115, LA 12 — these match on `state` rather than
     // `region`, which is why they survived a list that was otherwise wrong.
     const shown = labels();
-    for (const s of ["NY", "Georgia", "LA", "UK"]) {
+    for (const s of ["NY", "Georgia", "Louisiana", "UK"]) {
       expect(shown).toContain(s);
     }
+  });
+
+  // "LA" read as Los Angeles but filtered Louisiana (Story 25).
+  it("names the Louisiana pill in full", () => {
+    expect(labels()).not.toContain("LA");
   });
 });
