@@ -11,11 +11,9 @@ import ArtistPanel from "../components/ArtistPanel/ArtistPanel";
 // ArtistPanel, and anyone trusting it would go looking for landing-page
 // work in the wrong file.
 //
-// As of the rankings-first pivot (Story 5) the layout is two columns —
-// platform content dominant on the left with the rankings list at the top,
-// and the selected artist plus everything about them as the companion on
-// the right. RankView (the old table) is the one thing genuinely orphaned
-// now, replaced by RankCardList.
+// The ranking opens the page: #1-20 on a wheel, #21 onward in a list
+// (LandingRankings). Below it, two columns: platform content on the left,
+// the selected artist and everything about them on the right.
 const HomePage = () => <ArtistPanel />;
 
 export default HomePage;

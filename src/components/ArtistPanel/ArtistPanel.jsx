@@ -19,7 +19,7 @@ import { releaseTypeBadge } from "../../utils/releaseType";
 import AlbumBuyButton from "../AlbumBuyButton/AlbumBuyButton";
 import ClaimArtistModal from "../ClaimArtistModal/ClaimArtistModal";
 import FiltersBar from "../FiltersBar/FiltersBar";
-import RankCardList from "../landing/RankCardList";
+import LandingRankings from "../LandingRankings/LandingRankings";
 import PicksSpotlight from "../PicksSpotlight/PicksSpotlight";
 import NewMusicSection from "../NewMusicSection/NewMusicSection";
 import StickyCtaBar from "../StickyCtaBar/StickyCtaBar";
@@ -593,8 +593,12 @@ const ArtistPanel = () => {
 
   useEffect(() => {
     if (!targetId) return;
+    // The previous artist stays on screen until the next one arrives.
+    // Clearing it emptied the whole panel on every switch, so the page
+    // collapsed to "Loading artist…" and jumped (Story 58), and the landing
+    // wheel above was torn down and rebuilt on every turn.
+    let stale = false;
     setLoading(true);
-    setArtist(null);
     setArtistNews([]);
     setLiveRecordings([]);
     setAwards([]);
@@ -608,11 +612,17 @@ const ArtistPanel = () => {
 
     axiosInstance
       .get(`/artists/${targetId}`)
-      .then((res) => setArtist(res.data.artist || res.data))
-      .catch(() => {
-        if (artistId) navigate("/", { replace: true });
+      .then((res) => {
+        // A slower answer for an artist already left behind must not
+        // replace the one now open.
+        if (!stale) setArtist(res.data.artist || res.data);
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!stale && artistId) navigate("/", { replace: true });
+      })
+      .finally(() => {
+        if (!stale) setLoading(false);
+      });
 
     axiosInstance
       .get(`/communities/artist/${targetId}/feed`)
@@ -700,6 +710,10 @@ const ArtistPanel = () => {
       .get(`/artists/${targetId}/featured-video`)
       .then((res) => setFeaturedVideoId(res.data?.video_id || null))
       .catch(() => setFeaturedVideoId(null));
+
+    return () => {
+      stale = true;
+    };
   }, [targetId, artistId, navigate, isLoggedIn]);
 
   // Pulls the next batch when the rankings list nears the end of what's
@@ -728,7 +742,7 @@ const ArtistPanel = () => {
     );
   }, [dispatch, artistsPage, artistsHasMore, artistsLoadingMore, activeFilter]);
 
-  if (loading) {
+  if (loading && !artist) {
     return (
       <div className={styles.loadingState}>
         <p>Loading artist…</p>
@@ -1008,6 +1022,22 @@ const ArtistPanel = () => {
           </div>
         )}
 
+        {/* The ranking as one list in two parts: #1-20 on the wheel, #21
+            onward in a fixed-height list under it. Replaced the five-card
+            Rankings deck, whose next arrow cleared and refetched the whole
+            panel on every click (Story 58). */}
+        <LandingRankings
+          artists={filteredArtists}
+          filterLabel={activeFilter.type !== "all" ? activeFilter.value : ""}
+          activeId={artist?.artist_id}
+          onSelect={(a, opts) => navigate(`/artist/${a.artist_id}`, opts)}
+          onAdd={handleRankAdd}
+          inList={rankInList}
+          onNeedMore={handleNeedMore}
+          hasMore={artistsHasMore}
+          loadingMore={artistsLoadingMore}
+        />
+
         {/* TrendingShelf hoisted from the bottom row so the FOMO
             signal (who's getting added) sits in the user's eye-line
             from the moment they land. Self-renders nothing when
@@ -1022,26 +1052,6 @@ const ArtistPanel = () => {
           {/* ---- LEFT: Rankings (top, so filter-pill effect is in
                 the same eye-line) → Feed → Top Albums on stanbox ---- */}
           <aside className={styles.feedCol}>
-            {/* Rankings pinned to the top of feedCol so a filter-pill
-                click updates the visible surface directly below the
-                pill strip. */}
-            <div className={`${styles.box} ${styles.rankingsBox}`}>
-              <header className={styles.boxHeader}>Rankings</header>
-              <div className={styles.boxScroll}>
-                <RankCardList
-                  artists={filteredArtists}
-                  selectedId={artist?.artist_id}
-                  onSelect={(a) => navigate(`/artist/${a.artist_id}`)}
-                  onAdd={handleRankAdd}
-                  inList={rankInList}
-                  resetKey={activeFilter}
-                  onNeedMore={handleNeedMore}
-                  hasMore={artistsHasMore}
-                  loadingMore={artistsLoadingMore}
-                />
-              </div>
-            </div>
-
             <div className={styles.box}>
               <header className={styles.boxHeader}>
                 <span>Feed</span>

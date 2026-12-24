@@ -1,0 +1,240 @@
+/* The landing ranking after the wheel: #21 onward, in a fixed-height box. */
+
+.page {
+  padding: clamp(16px, 4vw, 48px) 0;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: clamp(24px, 5vh, 48px);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text-bright);
+}
+
+.count {
+  font-size: 0.4em;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  vertical-align: super;
+}
+
+.note {
+  color: var(--color-text-secondary);
+}
+
+.body {
+  position: relative;
+}
+
+.list,
+.listDimmed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.row,
+.rowOn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.25s ease;
+}
+
+.rowOn {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rowLink {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 8px;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  outline: none;
+  transition: color 0.25s ease;
+}
+
+/* Studio Seven's trick: when one row is in focus, the rest recede. */
+.listDimmed .row .rowLink {
+  color: rgba(224, 230, 237, 0.32);
+}
+
+.rowOn .rowLink {
+  color: var(--color-text-bright);
+}
+
+.rank,
+.rankTop {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.rankTop {
+  color: var(--color-contrast);
+  font-weight: 700;
+}
+
+.name {
+  font-size: 0.98rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 0.8rem;
+  color: inherit;
+  opacity: 0.7;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.dot {
+  margin: 0 8px;
+  opacity: 0.6;
+}
+
+.openTouch {
+  display: none;
+}
+
+/* One fixed height; the names scroll inside it. */
+.scroller {
+  height: min(60vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.divider {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 22px 8px 10px calc(2.5rem + 20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  margin-top: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ddd;
+}
+.dividerNote {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #777;
+}
+
+/* The photo floats over the list box only, not the whole page. */
+.previewWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.preview,
+.previewOn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(180px, 22vw, 300px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -46%) rotate(var(--tilt)) scale(0.96);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.previewOn {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(var(--tilt)) scale(1);
+}
+
+/* Phones: no hover. The preview becomes a tap; an Open link appears. */
+@media (hover: none) {
+  .openTouch {
+    display: block;
+    flex-basis: 100%;
+    padding: 0 8px 10px calc(2.5rem + 20px);
+    font-size: 0.85rem;
+    color: var(--color-contrast);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .rowLink {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .meta {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .preview,
+  .previewOn {
+    width: 55vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .rowOn,
+  .rowLink,
+  .preview,
+  .previewOn {
+    transition: none;
+  }
+}
+
+.addBtn {
+  flex: none;
+  margin-right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.addBtn:hover,
+.addBtn:focus-visible {
+  color: var(--color-contrast);
+  border-color: var(--color-contrast);
+  outline: none;
+}
+.addBtn:disabled {
+  cursor: default;
+  color: var(--color-contrast);
+  border-color: transparent;
+}
