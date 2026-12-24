@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axiosInstance from "../../utils/axiosInstance";
 import ClaimSearch from "../../components/ClaimSearch/ClaimSearch";
 import StripeOnboardingSection from "../../components/StripeOnboardingSection/StripeOnboardingSection";
+import SocialsSection from "../../components/SocialsSection/SocialsSection";
 import YourMusic from "../../components/YourMusic/YourMusic";
 import styles from "./ArtistSettings.module.css";
 
@@ -210,6 +211,8 @@ const ArtistSettings = () => {
       </header>
 
       <StripeOnboardingSection />
+
+      <SocialsSection />
 
       <YourMusic />
 
