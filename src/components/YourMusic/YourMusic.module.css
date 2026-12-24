@@ -90,6 +90,13 @@
   grid-column: 1 / -1;
 }
 
+/* In the new-release form each box fills its grid cell. The fixed 96px on
+   .input suits the price boxes on release rows, not a name or a link. */
+.createGrid .input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .createActions {
   display: flex;
   gap: 0.5rem;
