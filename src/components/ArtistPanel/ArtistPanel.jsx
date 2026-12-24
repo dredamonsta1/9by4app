@@ -24,6 +24,7 @@ import PicksSpotlight from "../PicksSpotlight/PicksSpotlight";
 import NewMusicSection from "../NewMusicSection/NewMusicSection";
 import StickyCtaBar from "../StickyCtaBar/StickyCtaBar";
 import TrendingShelf from "../TrendingShelf/TrendingShelf";
+import RecentlyAdded from "../RecentlyAdded/RecentlyAdded";
 import UploadModal from "../UploadModal/UploadModal";
 import FeedComposerBar from "../FeedComposerBar/FeedComposerBar";
 import EventCreator from "../EventCreator/EventCreator";
@@ -1022,6 +1023,14 @@ const ArtistPanel = () => {
             signal (who's getting added) sits in the user's eye-line
             from the moment they land. Self-renders nothing when
             there's no trending data. */}
+        {/* Story 13: the newest artists, right under the ranking. They have
+            no clout yet, so the ranking alone files them deep in the A-Z
+            tail. */}
+        <RecentlyAdded
+          className={styles.trendingTop}
+          onArtistClick={(a) => navigate(`/artist/${a.artist_id}`)}
+        />
+
         <div className={styles.trendingTop}>
           <TrendingShelf
             onArtistClick={(a) => navigate(`/artist/${a.artist_id}`)}
