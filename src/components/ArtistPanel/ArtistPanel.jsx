@@ -1408,8 +1408,10 @@ const ArtistPanel = () => {
             })()}
 
             <div className={styles.tagRow}>
-              {artist.state && (
-                <span className={styles.tag}>{artist.state}</span>
+              {/* A US artist shows their state; anyone else their country
+                  (Story 57: the country used to sit in `state`). */}
+              {(artist.state || artist.country) && (
+                <span className={styles.tag}>{artist.state || artist.country}</span>
               )}
               {artist.region && (
                 <span className={styles.tag}>{artist.region}</span>
