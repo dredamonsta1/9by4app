@@ -278,66 +278,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  padding: 16px 0 0 36px;
-}
-
-/* Full card-shaped layers behind the active card, offset up-and-to-the-
-   left with progressive rotation. Forms the "stack of cards" look from
-   Andre's mockup. */
-.deckLayer {
-  position: absolute;
-  width: 340px;
-  max-width: 70vw;
-  aspect-ratio: 3 / 4;
-  border-radius: 18px;
-  pointer-events: none;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-/* The next artists' art, dimmed and pushed back so the stack previews
-   what "next" leads to without competing with the active card. */
-.deckLayerImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  opacity: 0.55;
-  filter: saturate(0.75) brightness(0.7);
-}
-
-.deckLayer1 .deckLayerImage {
-  opacity: 0.7;
-  filter: saturate(0.85) brightness(0.8);
-}
-
-.deckLayer3 .deckLayerImage {
-  opacity: 0.4;
-  filter: saturate(0.6) brightness(0.55);
-}
-
-.deckLayer1 {
-  top: 6px;
-  left: 12px;
-  background: #1c2f49;
-  transform: rotate(-3deg);
-  z-index: 1;
-}
-
-.deckLayer2 {
-  top: 0;
-  left: 24px;
-  background: #15243a;
-  transform: rotate(-6deg);
-  z-index: 0;
-}
-
-.deckLayer3 {
-  top: -6px;
-  left: 36px;
-  background: #0f1a2a;
-  transform: rotate(-9deg);
-  z-index: -1;
+  padding-top: 16px;
 }
 
 .card {
@@ -1807,30 +1748,13 @@
     overflow-x: hidden;
   }
 
-  /* Cap card so card + decks fit on a 360px viewport.
-     100vw - 24px panel padding - ~96px formerly reserved for the flip
-     buttons +
-     gaps + deck inset. */
-  .card,
-  .deckLayer {
+  /* Cap the card so it fits on a 360px viewport. */
+  .card {
     width: min(240px, calc(100vw - 120px));
   }
 
-  /* Shrink absolute deck offsets proportionally so the rotated
-     stack stops poking past the card edge. */
   .deck {
-    padding-left: 14px;
     gap: 0.5rem;
-  }
-
-  .deckLayer1 {
-    left: 4px;
-  }
-  .deckLayer2 {
-    left: 8px;
-  }
-  .deckLayer3 {
-    left: 12px;
   }
 
   /* Tighten box internal padding so list rows aren't cramped. */
@@ -1843,56 +1767,6 @@
   .cardName {
     font-size: 1.15rem;
   }
-}
-
-/* ---- Featured card: step through the ranked order ----
-   Sits under the card rather than as arrows floating either side of it —
-   the companion column has no room for side arrows, and grouping the
-   controls with the position label reads as one navigation unit. */
-
-.cardNav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.85rem;
-  margin-top: 0.75rem;
-}
-
-.cardNavLabel {
-  font-size: 0.75rem;
-  color: #8899aa;
-  font-variant-numeric: tabular-nums;
-  min-width: 5.5rem;
-  text-align: center;
-}
-
-.cardNavBtn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(20, 32, 48, 0.78);
-  -webkit-backdrop-filter: blur(8px) saturate(1.2);
-  backdrop-filter: blur(8px) saturate(1.2);
-  color: #cfd8e3;
-  font-size: 1.1rem;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-
-.cardNavBtn:hover:not(:disabled) {
-  background: var(--color-contrast);
-  border-color: var(--color-contrast);
-  color: var(--color-contrast-ink);
-}
-
-.cardNavBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 /* Capped so a portrait video can't take over the feed column. Black rather

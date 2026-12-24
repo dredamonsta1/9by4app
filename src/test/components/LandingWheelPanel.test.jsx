@@ -54,6 +54,18 @@ describe("the landing ranking on the artist page", () => {
     expect(screen.queryByText("Rankings", { selector: "header" })).not.toBeInTheDocument();
   });
 
+  // The wheel and list move through the ranking now, so the artist card
+  // lost its ‹ #1 of 200 › arrows and the stack of cards behind it. The
+  // card itself stays: it's the photo and name for artists below #20.
+  it("keeps the artist card but not its stack or its own arrows", async () => {
+    window.history.pushState({}, "", "/artist/22");
+    renderWithProviders(routes, { preloadedState: { artists: { artists } } });
+
+    expect(await screen.findByRole("button", { name: "Sign up to stan Artist 22" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Move through rankings" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next ranked artist" })).not.toBeInTheDocument();
+  });
+
   it("keeps the page up while the next artist loads (Story 58)", async () => {
     renderWithProviders(routes, { preloadedState: { artists: { artists } } });
     const next = await screen.findByRole("button", { name: "Next artist" });
