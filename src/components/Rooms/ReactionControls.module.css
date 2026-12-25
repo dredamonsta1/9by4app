@@ -1,0 +1,84 @@
+.bar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-base);
+}
+
+.reactBtn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.reactBtn:hover,
+.reactBtn:focus-visible {
+  background: var(--color-bg-input);
+  outline: none;
+}
+
+.reactBtn:active {
+  transform: scale(0.88);
+}
+
+/* Over the stage; clicks go through to the tiles underneath. */
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.float,
+.floatMine {
+  position: absolute;
+  bottom: 0;
+  font-size: 2rem;
+  line-height: 1;
+  transform: translateX(-50%);
+  animation: rise 2.6s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.floatMine {
+  font-size: 2.4rem;
+}
+
+@keyframes rise {
+  0%   { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+  10%  { transform: translate(-50%, -6%) scale(1.1); opacity: 1; }
+  50%  { transform: translate(calc(-50% + 12px), -40vh) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% - 8px), -75vh) scale(0.9); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .floatMine {
+    bottom: 1.5rem;
+    animation: fade 2.6s ease-out forwards;
+  }
+
+  @keyframes fade {
+    0%   { opacity: 0; }
+    15%  { opacity: 1; }
+    80%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}
+
+@media (max-width: 768px) {
+  .reactBtn {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+}
