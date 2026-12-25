@@ -560,3 +560,25 @@
 .chatMenu {
   align-self: flex-end;
 }
+
+/* Story 62: live reactions float over the stage (same grid cell as the
+   left panel, on top of it); the chat box gets an emoji picker. */
+.reactionArea {
+  grid-area: left;
+  position: relative;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.chatForm {
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .controlsBar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+}

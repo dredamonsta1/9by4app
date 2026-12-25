@@ -16,6 +16,9 @@ import axiosInstance from "../../utils/axiosInstance";
 import styles from "./Room.module.css";
 import ModerationMenu from "../Moderation/ModerationMenu";
 import { isBlocked, participantUserId, useBlockedUserIds } from "./roomSafety";
+import { REACTION_TYPE, useRoomReactions } from "./roomReactions";
+import { ReactionBar, ReactionLayer } from "./ReactionControls";
+import EmojiPicker from "./EmojiPicker";
 
 const LIVEKIT_URL = import.meta.env.VITE_LIVEKIT_URL || "wss://placeholder.livekit.cloud";
 
@@ -26,6 +29,7 @@ const MSG = {
   CHAT:          "chat",
   HAND_APPROVED: "hand_approved",
   HAND_DENIED:   "hand_denied",
+  REACTION:      REACTION_TYPE,
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -149,6 +153,7 @@ function RoomInner({ room, currentUser, onEnd }) {
   const [handsUp, setHandsUp] = useState(new Set());
   const [myHandUp, setMyHandUp] = useState(false);
   const chatEndRef = useRef(null);
+  const chatInputRef = useRef(null);
   // Blocked people are left out of the stage, audience, audio and chat.
   const [blockedIds, addBlocked] = useBlockedUserIds();
   const blockedRef = useRef(blockedIds);
@@ -173,6 +178,17 @@ function RoomInner({ room, currentUser, onEnd }) {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chat]);
 
+  // Reactions go out lossy: a dropped one doesn't matter, and they shouldn't
+  // queue up behind (or hold up) chat.
+  const sendData = useCallback((payload, { lossy = false } = {}) => {
+    if (!localParticipant) return;
+    const encoded = new TextEncoder().encode(JSON.stringify(payload));
+    localParticipant.publishData(encoded, lossy ? DataPacket_Kind.LOSSY : DataPacket_Kind.RELIABLE);
+  }, [localParticipant]);
+
+  const sendReaction = useCallback((payload) => sendData(payload, { lossy: true }), [sendData]);
+  const { reactions, react, receive: receiveReaction } = useRoomReactions(sendReaction);
+
   // Handle incoming data messages
   const handleDataReceived = useCallback((msg) => {
     try {
@@ -190,17 +206,13 @@ function RoomInner({ room, currentUser, onEnd }) {
         setHandsUp((prev) => { const s = new Set(prev); s.delete(msg.from?.identity); return s; });
       } else if (type === MSG.HAND_APPROVED) {
         setMyHandUp(false);
+      } else if (type === MSG.REACTION) {
+        receiveReaction(senderIdentity, payload);
       }
     } catch { /* ignore malformed messages */ }
-  }, []);
+  }, [receiveReaction]);
 
   useDataChannel(handleDataReceived);
-
-  const sendData = useCallback((payload) => {
-    if (!localParticipant) return;
-    const encoded = new TextEncoder().encode(JSON.stringify(payload));
-    localParticipant.publishData(encoded, DataPacket_Kind.RELIABLE);
-  }, [localParticipant]);
 
   const toggleMute = () => {
     if (!localParticipant) return;
@@ -237,6 +249,21 @@ function RoomInner({ room, currentUser, onEnd }) {
     sendData({ type: MSG.CHAT, payload: { username: currentUser.username, text } });
     setChat((prev) => [...prev, { from: currentUser.username, text, ts: Date.now(), isMe: true }]);
     setChatInput("");
+  };
+
+  // Puts the emoji where the cursor is, then hands focus back to the box.
+  const insertEmoji = (emoji) => {
+    const el = chatInputRef.current;
+    const start = el?.selectionStart ?? chatInput.length;
+    const end = el?.selectionEnd ?? chatInput.length;
+    const next = (chatInput.slice(0, start) + emoji + chatInput.slice(end)).slice(0, 300);
+    setChatInput(next);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const caret = Math.min(start + emoji.length, next.length);
+      el.setSelectionRange(caret, caret);
+    });
   };
 
   const handleEndOrLeave = async () => {
@@ -323,6 +350,10 @@ function RoomInner({ room, currentUser, onEnd }) {
         </div>
       </div>
 
+      <div className={styles.reactionArea}>
+        <ReactionLayer reactions={reactions} />
+      </div>
+
       {/* ── Right panel (chat) ── */}
       <div className={styles.rightPanel}>
         <div className={styles.chatHeader}>Room Chat</div>
@@ -348,7 +379,10 @@ function RoomInner({ room, currentUser, onEnd }) {
           <div ref={chatEndRef} />
         </div>
         <form className={styles.chatForm} onSubmit={handleSendChat}>
+          <EmojiPicker onPick={insertEmoji} />
           <input
+            ref={chatInputRef}
+            aria-label="Chat message"
             className={styles.chatInput}
             type="text"
             placeholder="Send a message..."
@@ -388,6 +422,7 @@ function RoomInner({ room, currentUser, onEnd }) {
             {myHandUp ? "✋ Lower hand" : "✋ Raise hand"}
           </button>
         )}
+        <ReactionBar onReact={react} />
         <button className={styles.leaveBtn} onClick={handleEndOrLeave}>
           {isHost ? "End Room" : "Leave"}
         </button>
