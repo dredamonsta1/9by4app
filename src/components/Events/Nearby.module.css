@@ -1,0 +1,130 @@
+/* Story 63: "Near me" */
+.nearby {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.locateBtn {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--color-contrast);
+  color: var(--color-contrast-ink);
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.locateBtn:disabled {
+  opacity: 0.7;
+}
+
+.or {
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.placeForm {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.placeInput {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+}
+
+.placeInput:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.searchBtn {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-card);
+  color: var(--color-text-bright);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.searchBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.privacy {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.chips {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.chip,
+.chipOn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-default);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chipOn {
+  border-color: var(--color-accent);
+  color: var(--color-text-bright);
+  background: var(--color-accent-subtle);
+}
+
+.notice,
+.count {
+  margin: 0.25rem 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.map {
+  height: min(60vh, 520px);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border-default);
+  overflow: hidden;
+  z-index: 0;
+}
