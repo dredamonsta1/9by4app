@@ -7,6 +7,16 @@ import styles from "./EventCreator.module.css";
 // — backend pulls user_id from the JWT, so verified-artist owners
 // posting from their own panel will land via the artist_id filter
 // on /events?artist_id=N.
+// Story 63: an address, who sees it, and a ticket link. Events from
+// verified artists and approved hosts with an address go on the "Near me"
+// map; the API says what happened (`nearby`) and the form tells the poster.
+const NEARBY_NOTE = {
+  listed: "Posted. It's on the Near me map.",
+  address_not_found: "Posted, but we couldn't find that address on the map, so it won't show in Near me.",
+  no_address: "Posted. Add an address next time to show up in Near me.",
+  not_eligible: "Posted. Near me only shows events from verified artists and approved hosts.",
+};
+
 const EventCreator = ({ onEventCreated, compact = false }) => {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -14,6 +24,10 @@ const EventCreator = ({ onEventCreated, compact = false }) => {
   const [eventTime, setEventTime] = useState("");
   const [venue, setVenue] = useState("");
   const [city, setCity] = useState("");
+  const [address, setAddress] = useState("");
+  const [visibility, setVisibility] = useState("public");
+  const [ticketUrl, setTicketUrl] = useState("");
+  const [note, setNote] = useState(null);
   const [flyer, setFlyer] = useState(null);
   const [flyerPreview, setFlyerPreview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -35,6 +49,7 @@ const EventCreator = ({ onEventCreated, compact = false }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setNote(null);
     if (!title.trim() || !eventDate) {
       setError("Title and date are required.");
       return;
@@ -47,9 +62,12 @@ const EventCreator = ({ onEventCreated, compact = false }) => {
       if (eventTime) formData.append("event_time", eventTime);
       if (venue.trim()) formData.append("venue", venue.trim());
       if (city.trim()) formData.append("city", city.trim());
+      if (address.trim()) formData.append("address", address.trim());
+      formData.append("address_visibility", visibility);
+      if (ticketUrl.trim()) formData.append("ticket_url", ticketUrl.trim());
       if (flyer) formData.append("flyer", flyer);
 
-      await axiosInstance.post("/events", formData, {
+      const res = await axiosInstance.post("/events", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
@@ -58,8 +76,12 @@ const EventCreator = ({ onEventCreated, compact = false }) => {
       setEventTime("");
       setVenue("");
       setCity("");
+      setAddress("");
+      setVisibility("public");
+      setTicketUrl("");
       clearFlyer();
       setOpen(false);
+      setNote(NEARBY_NOTE[res.data?.nearby] || null);
       if (onEventCreated) onEventCreated();
     } catch (err) {
       setError(err.response?.data?.message || "Failed to create event.");
@@ -77,6 +99,11 @@ const EventCreator = ({ onEventCreated, compact = false }) => {
       >
         {open ? "Cancel" : "+ Add Event"}
       </button>
+      {note && !open && (
+        <p className={styles.note} role="status">
+          {note}
+        </p>
+      )}
 
       {open && (
         <form className={styles.form} onSubmit={handleSubmit}>
@@ -118,6 +145,35 @@ const EventCreator = ({ onEventCreated, compact = false }) => {
             placeholder="City"
             value={city}
             onChange={(e) => setCity(e.target.value)}
+          />
+          <p className={styles.hint}>Venue name and city are shown to everyone.</p>
+          <input
+            className={styles.input}
+            type="text"
+            placeholder="Street address (for the Near me map)"
+            aria-label="Street address"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
+          <label className={styles.selectLabel}>
+            Who sees the address
+            <select
+              className={styles.input}
+              value={visibility}
+              onChange={(e) => setVisibility(e.target.value)}
+            >
+              <option value="public">Everyone</option>
+              <option value="signed_in">Signed-in users only</option>
+              <option value="approved">Only guests I approve (RSVP)</option>
+            </select>
+          </label>
+          <input
+            className={styles.input}
+            type="url"
+            placeholder="Ticket link (optional)"
+            aria-label="Ticket link"
+            value={ticketUrl}
+            onChange={(e) => setTicketUrl(e.target.value)}
           />
 
           {flyerPreview ? (

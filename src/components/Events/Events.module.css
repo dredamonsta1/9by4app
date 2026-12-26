@@ -258,3 +258,150 @@
 .deleteBtn:disabled {
   opacity: 0.5;
 }
+
+/* ─── Story 63: tabs, distance, address rules, RSVPs ───────── */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+}
+
+.tab,
+.tabOn {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-default);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.tabOn {
+  background: var(--color-contrast);
+  border-color: var(--color-contrast);
+  color: var(--color-contrast-ink);
+}
+
+.eventTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.distance {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-contrast);
+}
+
+.eventAddress,
+.eventAddressHidden {
+  font-size: 0.875rem;
+  margin: 0 0 0.5rem;
+}
+
+.eventAddress {
+  color: var(--color-text-primary);
+}
+
+.eventAddressHidden {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.eventActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.eventActions .deleteBtn {
+  margin-top: 0;
+}
+
+.rsvpRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rsvpBtn {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--color-contrast);
+  color: var(--color-contrast-ink);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rsvpBtn:hover:not(:disabled) {
+  background: var(--color-contrast-hover);
+}
+
+.rsvpBtn:disabled {
+  opacity: 0.6;
+}
+
+.rsvpLink {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-accent-light);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rsvpState {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.rsvpGoing {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-contrast);
+}
+
+.rsvpError {
+  font-size: 0.8125rem;
+  color: var(--color-error);
+}
+
+.rsvpList {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.rsvpItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+}
+
+.rsvpName {
+  font-size: 0.875rem;
+  color: var(--color-text-bright);
+}
+
+.rsvpDecide {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}

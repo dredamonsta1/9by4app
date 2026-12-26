@@ -640,11 +640,11 @@ const ArtistPanel = () => {
       .then((res) => setLiveRecordings(res.data?.recordings || []))
       .catch(() => setLiveRecordings([]));
 
-    // Tour dates / events posted by the verified-artist owner. Backend
-    // filters via users.artist_id join (events table has no direct
-    // artist_id column).
+    // Tour dates: events posted by the verified-artist owner, plus dates
+    // imported from Ticketmaster (Story 63; include=imported, since older
+    // iPhone builds can't read events without a poster).
     axiosInstance
-      .get(`/events?artist_id=${targetId}`)
+      .get(`/events?artist_id=${targetId}&include=imported`)
       .then((res) => setArtistEvents(Array.isArray(res.data) ? res.data : []))
       .catch(() => setArtistEvents([]));
 
@@ -992,7 +992,7 @@ const ArtistPanel = () => {
               compact
               onEventCreated={() => {
                 axiosInstance
-                  .get(`/events?artist_id=${targetId}`)
+                  .get(`/events?artist_id=${targetId}&include=imported`)
                   .then((res) =>
                     setArtistEvents(Array.isArray(res.data) ? res.data : []),
                   )
@@ -1706,6 +1706,16 @@ const ArtistPanel = () => {
                               <span className={styles.eventVenue}>
                                 {[ev.venue, ev.city].filter(Boolean).join(" · ")}
                               </span>
+                            )}
+                            {ev.ticket_url && (
+                              <a
+                                href={ev.ticket_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.eventVenue}
+                              >
+                                {ev.source === "ticketmaster" ? "Tickets on Ticketmaster ↗" : "Tickets ↗"}
+                              </a>
                             )}
                           </div>
                         </li>
