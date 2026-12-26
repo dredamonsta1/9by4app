@@ -6,6 +6,7 @@ import ClaimSearch from "../../components/ClaimSearch/ClaimSearch";
 import StripeOnboardingSection from "../../components/StripeOnboardingSection/StripeOnboardingSection";
 import SocialsSection from "../../components/SocialsSection/SocialsSection";
 import YourMusic from "../../components/YourMusic/YourMusic";
+import EmotesSection from "../../components/EmotesSection/EmotesSection";
 import styles from "./ArtistSettings.module.css";
 
 const FIELDS = [
@@ -215,6 +216,8 @@ const ArtistSettings = () => {
       <SocialsSection />
 
       <YourMusic />
+
+      <EmotesSection artistId={artistId} />
 
       {loading && <p className={styles.muted}>Loading your world…</p>}
       {error && <p className={styles.errorBanner}>{error}</p>}

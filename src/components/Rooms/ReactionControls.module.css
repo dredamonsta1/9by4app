@@ -82,3 +82,24 @@
     font-size: 1rem;
   }
 }
+
+/* Story 62b: the host's custom emotes */
+.emoteImg {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.floatEmote {
+  width: 2.4rem;
+  height: 2.4rem;
+  object-fit: contain;
+  display: block;
+}
+
+.bar {
+  flex-wrap: wrap;
+  justify-content: center;
+}

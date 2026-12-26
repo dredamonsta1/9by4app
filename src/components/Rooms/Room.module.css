@@ -582,3 +582,12 @@
     padding: 0.75rem 1rem;
   }
 }
+
+/* Story 62b: the host's custom emotes inside chat messages */
+.chatEmote {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  vertical-align: -5px;
+  margin: 0 1px;
+}

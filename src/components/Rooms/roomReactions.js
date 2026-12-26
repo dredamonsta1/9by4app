@@ -12,6 +12,11 @@
 //   too, so a modified client can't flood everyone's screen.
 // - Nothing is stored: a reaction only exists while it floats.
 // - Blocked people's reactions are dropped with the rest of their messages.
+//
+// Story 62b adds the host's custom emotes: {"type":"reaction","payload":
+// {"emote":"fire"}}. Only shown when the code is one of the host's and the
+// sender's server-signed room metadata says "emotes": true. Older apps see
+// no "emoji" and drop it.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -57,13 +62,15 @@ let nextId = 1;
 /**
  * The reactions floating over the stage.
  *
- * @param send  (message) publish a data message to the room
- * @returns {{ reactions, react, receive }}
- *   reactions: [{ id, emoji, x, mine }] currently on screen
+ * @param send     (message) publish a data message to the room
+ * @param options  { emotesByCode: Map<code, emote>, canEmote: boolean }
+ * @returns {{ reactions, react, reactEmote, receive }}
+ *   reactions: [{ id, emoji?, emote?, x, mine }] currently on screen
  *   react(emoji): the viewer reacts (shown at once, sent to the room)
- *   receive(identity, payload): a reaction from someone else arrived
+ *   reactEmote(code): the same with one of the host's emotes
+ *   receive(identity, payload, senderMayEmote): someone else's reaction
  */
-export function useRoomReactions(send) {
+export function useRoomReactions(send, { emotesByCode, canEmote = false } = {}) {
   const [reactions, setReactions] = useState([]);
   const timers = useRef(new Set());
   const ownLimit = useRef(createRateLimiter());
@@ -77,11 +84,16 @@ export function useRoomReactions(send) {
     };
   }, []);
 
-  const show = useCallback((emoji, mine) => {
+  const emotes = useRef(emotesByCode);
+  emotes.current = emotesByCode;
+  const mayEmote = useRef(canEmote);
+  mayEmote.current = canEmote;
+
+  const show = useCallback((what, mine) => {
     const id = nextId++;
     // Spread across the stage, kept off the edges.
     const x = 10 + Math.random() * 80;
-    setReactions((prev) => [...prev, { id, emoji, x, mine }].slice(-MAX_ON_SCREEN));
+    setReactions((prev) => [...prev, { id, ...what, x, mine }].slice(-MAX_ON_SCREEN));
     const t = setTimeout(() => {
       timers.current.delete(t);
       setReactions((prev) => prev.filter((r) => r.id !== id));
@@ -92,21 +104,37 @@ export function useRoomReactions(send) {
   const react = useCallback(
     (emoji) => {
       if (!isReaction(emoji) || !ownLimit.current("me")) return false;
-      show(emoji, true);
+      show({ emoji }, true);
       send({ type: REACTION_TYPE, payload: { emoji } });
       return true;
     },
     [send, show]
   );
 
+  const reactEmote = useCallback(
+    (code) => {
+      const emote = emotes.current?.get(code);
+      if (!mayEmote.current || !emote || !ownLimit.current("me")) return false;
+      show({ emote }, true);
+      send({ type: REACTION_TYPE, payload: { emote: code } });
+      return true;
+    },
+    [send, show]
+  );
+
   const receive = useCallback(
-    (identity, payload) => {
+    (identity, payload, senderMayEmote = false) => {
+      if (!identity) return;
       const emoji = payload?.emoji;
-      if (!identity || !isReaction(emoji) || !othersLimit.current(identity)) return;
-      show(emoji, false);
+      const emote = typeof payload?.emote === "string" ? emotes.current?.get(payload.emote) : null;
+      if (isReaction(emoji)) {
+        if (othersLimit.current(identity)) show({ emoji }, false);
+      } else if (emote && senderMayEmote) {
+        if (othersLimit.current(identity)) show({ emote }, false);
+      }
     },
     [show]
   );
 
-  return { reactions, react, receive };
+  return { reactions, react, reactEmote, receive };
 }

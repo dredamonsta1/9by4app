@@ -19,6 +19,7 @@ import { isBlocked, participantUserId, useBlockedUserIds } from "./roomSafety";
 import { REACTION_TYPE, useRoomReactions } from "./roomReactions";
 import { ReactionBar, ReactionLayer } from "./ReactionControls";
 import EmojiPicker from "./EmojiPicker";
+import { fetchEmotes, splitEmotes } from "../../utils/emotes";
 
 const LIVEKIT_URL = import.meta.env.VITE_LIVEKIT_URL || "wss://placeholder.livekit.cloud";
 
@@ -163,6 +164,22 @@ function RoomInner({ room, currentUser, onEnd }) {
   const isHost = myRole === "host";
   const isSpeaker = myRole === "speaker" || myRole === "host";
 
+  // Story 62b: the host's custom emotes. Who may send them is in the
+  // server-signed room metadata ("emotes": true for the host and fans with
+  // the host in their Top 20); emotes from anyone else aren't shown.
+  const [hostEmotes, setHostEmotes] = useState([]);
+  useEffect(() => {
+    let active = true;
+    fetchEmotes(room.host_artist_id)
+      .then((list) => active && setHostEmotes(list))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [room.host_artist_id]);
+  const emotesByCode = useMemo(() => new Map(hostEmotes.map((e) => [e.code, e])), [hostEmotes]);
+  const canEmote = parseMeta(localParticipant?.metadata).emotes === true;
+
   // Get all camera tracks and build identity → trackRef map
   const cameraTracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: false }]);
   const videoTrackMap = useMemo(() => {
@@ -187,7 +204,10 @@ function RoomInner({ room, currentUser, onEnd }) {
   }, [localParticipant]);
 
   const sendReaction = useCallback((payload) => sendData(payload, { lossy: true }), [sendData]);
-  const { reactions, react, receive: receiveReaction } = useRoomReactions(sendReaction);
+  const { reactions, react, reactEmote, receive: receiveReaction } = useRoomReactions(sendReaction, {
+    emotesByCode,
+    canEmote,
+  });
 
   // Handle incoming data messages
   const handleDataReceived = useCallback((msg) => {
@@ -195,10 +215,11 @@ function RoomInner({ room, currentUser, onEnd }) {
       const { type, payload } = JSON.parse(new TextDecoder().decode(msg.payload));
       const senderIdentity = msg.from?.identity;
       if (isBlocked(senderIdentity, blockedRef.current)) return;
+      const senderMayEmote = parseMeta(msg.from?.metadata).emotes === true;
       if (type === MSG.CHAT) {
         setChat((prev) => [
           ...prev,
-          { from: payload.username, text: payload.text, ts: Date.now(), identity: senderIdentity },
+          { from: payload.username, text: payload.text, ts: Date.now(), identity: senderIdentity, mayEmote: senderMayEmote },
         ]);
       } else if (type === MSG.RAISE_HAND) {
         setHandsUp((prev) => new Set([...prev, msg.from?.identity]));
@@ -207,7 +228,7 @@ function RoomInner({ room, currentUser, onEnd }) {
       } else if (type === MSG.HAND_APPROVED) {
         setMyHandUp(false);
       } else if (type === MSG.REACTION) {
-        receiveReaction(senderIdentity, payload);
+        receiveReaction(senderIdentity, payload, senderMayEmote);
       }
     } catch { /* ignore malformed messages */ }
   }, [receiveReaction]);
@@ -247,7 +268,7 @@ function RoomInner({ room, currentUser, onEnd }) {
     if (!chatInput.trim()) return;
     const text = chatInput.trim();
     sendData({ type: MSG.CHAT, payload: { username: currentUser.username, text } });
-    setChat((prev) => [...prev, { from: currentUser.username, text, ts: Date.now(), isMe: true }]);
+    setChat((prev) => [...prev, { from: currentUser.username, text, ts: Date.now(), isMe: true, mayEmote: canEmote }]);
     setChatInput("");
   };
 
@@ -364,7 +385,21 @@ function RoomInner({ room, currentUser, onEnd }) {
             visibleChat.map((msg, i) => (
               <div key={i} className={`${styles.chatMsg} ${msg.isMe ? styles.chatMine : ""}`}>
                 <span className={styles.chatFrom}>{msg.from}</span>
-                <span className={styles.chatText}>{msg.text}</span>
+                <span className={styles.chatText}>
+                  {(msg.mayEmote ? splitEmotes(msg.text, emotesByCode) : [msg.text]).map((part, j) =>
+                    typeof part === "string" ? (
+                      <React.Fragment key={j}>{part}</React.Fragment>
+                    ) : (
+                      <img
+                        key={j}
+                        src={part.emote.image_url}
+                        alt={`:${part.emote.code}:`}
+                        title={`:${part.emote.code}:`}
+                        className={styles.chatEmote}
+                      />
+                    )
+                  )}
+                </span>
                 {!msg.isMe && msg.identity && (
                   <PersonMenu
                     participant={msg.identity}
@@ -379,7 +414,12 @@ function RoomInner({ room, currentUser, onEnd }) {
           <div ref={chatEndRef} />
         </div>
         <form className={styles.chatForm} onSubmit={handleSendChat}>
-          <EmojiPicker onPick={insertEmoji} />
+          <EmojiPicker
+            onPick={insertEmoji}
+            emotes={hostEmotes}
+            emotesLocked={!canEmote}
+            lockedNote={`Add ${room.host_username || "the host"}'s artist page to your Top 20 to use these.`}
+          />
           <input
             ref={chatInputRef}
             aria-label="Chat message"
@@ -422,7 +462,7 @@ function RoomInner({ room, currentUser, onEnd }) {
             {myHandUp ? "✋ Lower hand" : "✋ Raise hand"}
           </button>
         )}
-        <ReactionBar onReact={react} />
+        <ReactionBar onReact={react} emotes={canEmote ? hostEmotes : []} onReactEmote={reactEmote} />
         <button className={styles.leaveBtn} onClick={handleEndOrLeave}>
           {isHost ? "End Room" : "Leave"}
         </button>
