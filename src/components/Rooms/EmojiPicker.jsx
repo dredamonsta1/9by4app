@@ -13,9 +13,12 @@ export const CHAT_EMOJIS = [
 ];
 
 /**
- * @param onPick  (emoji) called with the chosen emoji
+ * @param onPick      (text) the chosen emoji, or ":code:" for an emote
+ * @param emotes      the host's custom emotes (Story 62b)
+ * @param emotesLocked true when the viewer can see but not send them
+ * @param lockedNote  why they're locked ("Add X to your Top 20…")
  */
-export default function EmojiPicker({ onPick }) {
+export default function EmojiPicker({ onPick, emotes = [], emotesLocked = false, lockedNote }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const toggleRef = useRef(null);
@@ -54,6 +57,27 @@ export default function EmojiPicker({ onPick }) {
       </button>
       {open && (
         <div className={styles.panel} role="group" aria-label="Emoji">
+          {emotes.length > 0 && (
+            <div className={styles.emoteRow}>
+              {emotes.map((em) => (
+                <button
+                  key={em.code}
+                  type="button"
+                  className={styles.emoji}
+                  disabled={emotesLocked}
+                  aria-label={`:${em.code}:`}
+                  title={emotesLocked ? lockedNote : `:${em.code}:`}
+                  onClick={() => {
+                    onPick(`:${em.code}:`);
+                    setOpen(false);
+                  }}
+                >
+                  <img src={em.image_url} alt="" className={styles.emoteImg} />
+                </button>
+              ))}
+              {emotesLocked && lockedNote && <p className={styles.lockedNote}>{lockedNote}</p>}
+            </div>
+          )}
           {CHAT_EMOJIS.map((emoji) => (
             <button
               key={emoji}

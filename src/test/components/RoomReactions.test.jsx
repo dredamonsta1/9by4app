@@ -24,7 +24,7 @@ vi.mock("../../utils/axiosInstance", () => ({
 // A fake LiveKit: the room connects at once, `publishData` is recorded, and
 // the test delivers data messages through the captured `useDataChannel`
 // callback as if someone else in the room sent them.
-const lk = vi.hoisted(() => ({ onData: null, publishData: null, participants: [] }));
+const lk = vi.hoisted(() => ({ onData: null, publishData: null, participants: [], myMeta: '{"role":"listener","userId":1}' }));
 
 vi.mock("livekit-client", () => ({
   Track: { Source: { Camera: "camera", Microphone: "microphone" } },
@@ -43,7 +43,7 @@ vi.mock("@livekit/components-react", async () => {
     useLocalParticipant: () => ({
       localParticipant: {
         identity: "1",
-        metadata: '{"role":"listener","userId":1}',
+        metadata: lk.myMeta,
         publishData: lk.publishData,
       },
     }),
@@ -57,9 +57,9 @@ vi.mock("@livekit/components-react", async () => {
   };
 });
 
-const deliver = (from, message) =>
+const deliver = (from, message, metadata = "") =>
   act(() =>
-    lk.onData({ from: { identity: from }, payload: new TextEncoder().encode(JSON.stringify(message)) })
+    lk.onData({ from: { identity: from, metadata }, payload: new TextEncoder().encode(JSON.stringify(message)) })
   );
 
 const sent = () => lk.publishData.mock.calls.map(([bytes, kind]) => ({ ...JSON.parse(new TextDecoder().decode(bytes)), kind }));
@@ -83,8 +83,12 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   lk.publishData = vi.fn();
   lk.participants = [];
+  lk.myMeta = '{"role":"listener","userId":1}';
   axiosInstance.get.mockImplementation((url) => {
-    if (url === "/rooms/9") return Promise.resolve({ data: { room_id: 9, title: "Listening party", host_username: "host" } });
+    if (url === "/rooms/9") return Promise.resolve({ data: { room_id: 9, title: "Listening party", host_username: "host", host_artist_id: 12 } });
+    if (url === "/artists/12/emotes") {
+      return Promise.resolve({ data: { artist_id: 12, emotes: [{ emote_id: 1, code: "fire", image_url: "https://img/fire.png" }] } });
+    }
     if (url === "/moderation/blocks") return Promise.resolve({ data: { blocks: [{ user_id: 66 }] } });
     return Promise.resolve({ data: {} });
   });
@@ -203,5 +207,55 @@ describe("the live room", () => {
     await renderRoom();
     deliver("7", { type: "reaction", payload: { emoji: "spam spam spam" } });
     expect(floating()).toBe("");
+  });
+});
+
+// Story 62b: the host's custom emotes. Fans with the host in their Top 20
+// get "emotes": true in their server-signed room metadata; only they can
+// send emotes, and emotes from anyone else aren't shown.
+describe("custom emotes in the live room", () => {
+  const fanMeta = '{"role":"listener","userId":7,"emotes":true}';
+
+  it("lets a Top 20 fan send the host's emote as a reaction", async () => {
+    lk.myMeta = '{"role":"listener","userId":1,"emotes":true}';
+    await renderRoom();
+
+    fireEvent.click(await screen.findByRole("button", { name: "React :fire:" }));
+
+    expect(sent()).toEqual([{ type: "reaction", payload: { emote: "fire" }, kind: 1 }]);
+    expect(screen.getByTestId("reaction-layer").querySelector("img")).toHaveAttribute("src", "https://img/fire.png");
+  });
+
+  it("shows them locked to everyone else, with why", async () => {
+    await renderRoom();
+    await screen.findByRole("button", { name: "Add emoji" });
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "React :fire:" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add emoji" }));
+    expect(screen.getByRole("button", { name: ":fire:" })).toBeDisabled();
+    expect(screen.getByText(/to your Top 20 to use these/)).toBeInTheDocument();
+  });
+
+  it("floats an emote only from a sender whose room pass allows it", async () => {
+    await renderRoom();
+    await act(async () => {});
+
+    deliver("8", { type: "reaction", payload: { emote: "fire" } }, '{"role":"listener","userId":8}');
+    expect(screen.getByTestId("reaction-layer").querySelector("img")).toBeNull();
+
+    deliver("7", { type: "reaction", payload: { emote: "fire" } }, fanMeta);
+    expect(screen.getByTestId("reaction-layer").querySelector("img")).not.toBeNull();
+  });
+
+  it("turns :code: into the emote in chat, only for allowed senders", async () => {
+    await renderRoom();
+    await act(async () => {});
+
+    deliver("7", { type: "chat", payload: { username: "fan", text: "this is :fire:" } }, fanMeta);
+    deliver("8", { type: "chat", payload: { username: "rando", text: "me too :fire:" } }, '{"role":"listener","userId":8}');
+
+    expect(screen.getByRole("img", { name: ":fire:" })).toBeInTheDocument();
+    expect(screen.getByText("me too :fire:")).toBeInTheDocument();
   });
 });

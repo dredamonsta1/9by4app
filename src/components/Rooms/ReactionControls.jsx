@@ -5,10 +5,24 @@ import styles from "./ReactionControls.module.css";
 // The reaction buttons in the controls bar, and the layer the reactions
 // float up through over the stage (Story 62). Logic: roomReactions.js.
 
-/** One tap sends one reaction. */
-export function ReactionBar({ onReact }) {
+/**
+ * One tap sends one reaction. `emotes` (the host's custom emotes) come first
+ * when the viewer may send them (Story 62b).
+ */
+export function ReactionBar({ onReact, emotes = [], onReactEmote }) {
   return (
     <div className={styles.bar} role="group" aria-label="React">
+      {emotes.map((em) => (
+        <button
+          key={`e-${em.code}`}
+          type="button"
+          className={styles.reactBtn}
+          aria-label={`React :${em.code}:`}
+          onClick={() => onReactEmote?.(em.code)}
+        >
+          <img src={em.image_url} alt="" className={styles.emoteImg} />
+        </button>
+      ))}
       {REACTIONS.map((emoji) => (
         <button
           key={emoji}
@@ -37,7 +51,7 @@ export function ReactionLayer({ reactions }) {
           className={r.mine ? styles.floatMine : styles.float}
           style={{ left: `${r.x}%` }}
         >
-          {r.emoji}
+          {r.emote ? <img src={r.emote.image_url} alt="" className={styles.floatEmote} /> : r.emoji}
         </span>
       ))}
     </div>
