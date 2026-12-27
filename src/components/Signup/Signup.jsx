@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
 import { redeemPendingStan } from "../../redux/actions/profileListActions";
 import axiosInstance from "../../utils/axiosInstance";
-import { useSignupStatus, spotsLeftText } from "../../hooks/useSignupStatus";
+import { useSignupStatus } from "../../hooks/useSignupStatus";
 import { readInvite, clearInvite, saveSuggestedArtist } from "../../utils/invite";
 import styles from "../../AuthLayout.module.css";
 import stanboxLogo from "../../assets/stanbox-logo.svg";
@@ -13,13 +13,13 @@ import stanboxLogo from "../../assets/stanbox-logo.svg";
 const RESEND_COOLDOWN_SECONDS = 30;
 
 // Join StanBox (Story 48). While signup is open, an email code and a
-// username are all it takes, and a countdown shows the open spots left.
-// When it's invite-only, an invite code is required as before.
+// username are all it takes. When it's invite-only, an invite code is
+// required as before. The 200-spot limit still applies on the server, but
+// no count is shown at the gate (Andre, 2026-12-27).
 function Signup({ signupStatus }) {
   const fetchedStatus = useSignupStatus();
   const status = signupStatus ?? fetchedStatus;
   const inviteRequired = status.inviteRequired;
-  const spotsLeft = status.open ? spotsLeftText(status) : null;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -229,11 +229,7 @@ function Signup({ signupStatus }) {
               : `${invite.inviter_username} invited you to StanBox.`}
           </p>
         )}
-        {step === "details" && spotsLeft && (
-          <p className={styles.spotsLeft} role="status">
-            {spotsLeft}. StanBox goes invite-only when they're gone.
-          </p>
-        )}
+
 
         {message.text && (
           <div

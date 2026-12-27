@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "../utils/axiosInstance";
 
-// Story 48: is signup open to anyone right now, and how many of the open
-// spots are left? GET /auth/signup-status.
+// Story 48: is signup open to anyone right now? GET /auth/signup-status.
+// (It also says how many spots are left; the apps don't show that.)
 //
 // Until it answers (or if it fails), behave as invite-only, today's rule,
 // so nobody is told signup is open when it isn't.
@@ -33,11 +33,4 @@ export function useSignupStatus() {
   }, []);
 
   return status;
-}
-
-/** "143 spots left" */
-export function spotsLeftText({ remaining, cap }) {
-  if (remaining == null || cap == null) return null;
-  if (remaining === 1) return "Last spot left";
-  return `${remaining} spots left`;
 }
