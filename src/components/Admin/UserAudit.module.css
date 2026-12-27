@@ -136,3 +136,51 @@
 }
 .deleteBtn:hover:not(:disabled) { background: var(--color-error); color: var(--color-text-bright); }
 .deleteBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Invites column: count, amount to add, Add */
+.invites {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.inviteCount {
+  min-width: 2ch;
+  font-weight: 700;
+  text-align: right;
+}
+
+.inviteInput {
+  width: 56px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+}
+
+.inviteBtn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  background: var(--color-accent-gradient);
+  color: var(--color-text-bright);
+}
+
+.inviteBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.inviteDone {
+  font-size: 0.8rem;
+  color: var(--color-contrast);
+}
+
+.inviteError {
+  font-size: 0.8rem;
+  color: var(--color-error);
+}
