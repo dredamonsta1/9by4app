@@ -39,6 +39,12 @@ function Signup({ signupStatus }) {
   const [message, setMessage] = useState({ text: "", type: "" });
   const [resendCooldown, setResendCooldown] = useState(0);
   const [suggestions, setSuggestions] = useState([]);
+  // Is the username free? Checked as they type, so a taken name shows up
+  // before the emailed code, not after.
+  const [nameCheck, setNameCheck] = useState({ status: "idle", message: "", suggestions: [] });
+  // The name was taken by the time they entered the code. The server kept
+  // the code, so they pick another name here and finish with it.
+  const [lateClash, setLateClash] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +60,39 @@ function Signup({ signupStatus }) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const name = username.trim();
+    if (!name || validateUsername(name)) {
+      setNameCheck({ status: "idle", message: "", suggestions: [] });
+      return undefined;
+    }
+    setNameCheck((c) => ({ ...c, status: "checking" }));
+    let active = true;
+    const t = setTimeout(() => {
+      axiosInstance
+        .get("/auth/username-available", { params: { name } })
+        .then(({ data }) => {
+          if (!active) return;
+          // Anything but a clear yes/no is "unknown": never block on it.
+          if (typeof data?.available !== "boolean") {
+            setNameCheck({ status: "idle", message: "", suggestions: [] });
+            return;
+          }
+          setNameCheck(
+            data.available
+              ? { status: "available", message: "", suggestions: [] }
+              : { status: "taken", message: data.message || "That username is taken.", suggestions: data.suggestions ?? [] }
+          );
+        })
+        // A failed check never blocks signup; the server checks again.
+        .catch(() => active && setNameCheck({ status: "idle", message: "", suggestions: [] }));
+    }, 350);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
+  }, [username]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -106,6 +145,10 @@ function Signup({ signupStatus }) {
       setMessage({ text: problem, type: "error" });
       return;
     }
+    if (nameCheck.status === "taken") {
+      setMessage({ text: nameCheck.message, type: "error" });
+      return;
+    }
     await sendCode(false);
   };
 
@@ -148,6 +191,12 @@ function Signup({ signupStatus }) {
       // landing on "/" is why.
       navigate("/welcome");
     } catch (err) {
+      if (err.response?.status === 409 && err.response?.data?.reason === "username_taken") {
+        // Someone took it meanwhile. Keep the code; just ask for another name.
+        setLateClash(true);
+        setMessage({ text: "That username was just taken. Pick another and finish with the same code.", type: "error" });
+        return;
+      }
       setMessage({
         text:
           err.response?.data?.message ||
@@ -243,7 +292,30 @@ function Signup({ signupStatus }) {
                 required
                 disabled={sending}
               />
-              {suggestions.length > 0 && (
+              {nameCheck.status === "available" && (
+                <p className={styles.nameOk} role="status">✓ {username.trim()} is available</p>
+              )}
+              {nameCheck.status === "taken" && (
+                <div className={styles.suggestions} role="status">
+                  <span className={styles.nameTaken}>{nameCheck.message}</span>
+                  {nameCheck.suggestions.length > 0 && <span className={styles.suggestionsLabel}>Try:</span>}
+                  {nameCheck.suggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={styles.suggestionChip}
+                      onClick={() => {
+                        setUsername(s);
+                        setMessage({ text: "", type: "" });
+                      }}
+                      disabled={sending}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {suggestions.length > 0 && nameCheck.status !== "taken" && (
                 <div className={styles.suggestions}>
                   <span className={styles.suggestionsLabel}>Need one?</span>
                   {suggestions.map((s) => (
@@ -273,6 +345,7 @@ function Signup({ signupStatus }) {
                 sending ||
                 !email.trim() ||
                 !username.trim() ||
+                nameCheck.status === "taken" ||
                 (inviteRequired && !inviteCode.trim())
               }
             >
@@ -281,6 +354,33 @@ function Signup({ signupStatus }) {
           </form>
         ) : (
           <form onSubmit={handleVerify}>
+            {lateClash && (
+              <div className={styles.formGroup}>
+                <label htmlFor="new-username">New username</label>
+                <input
+                  id="new-username"
+                  type="text"
+                  className={styles.input}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  disabled={verifying}
+                />
+                {nameCheck.status === "available" && (
+                  <p className={styles.nameOk} role="status">✓ {username.trim()} is available</p>
+                )}
+                {nameCheck.status === "taken" && nameCheck.suggestions.length > 0 && (
+                  <div className={styles.suggestions}>
+                    <span className={styles.suggestionsLabel}>Try:</span>
+                    {nameCheck.suggestions.map((s) => (
+                      <button key={s} type="button" className={styles.suggestionChip} onClick={() => setUsername(s)} disabled={verifying}>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             <div className={styles.formGroup}>
               <label htmlFor="code">Sign-up code</label>
               <input
@@ -303,7 +403,7 @@ function Signup({ signupStatus }) {
             <button
               type="submit"
               className={styles.submitBtn}
-              disabled={verifying || code.length !== 6}
+              disabled={verifying || code.length !== 6 || (lateClash && (nameCheck.status === "taken" || !username.trim()))}
             >
               {verifying ? "Activating…" : "Activate account"}
             </button>
