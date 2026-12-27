@@ -210,10 +210,7 @@ function Login() {
 
         <div className={styles.authFooter}>
           <p>
-            No invite yet? <Link to="/signup">Join the Waitlist</Link>
-          </p>
-          <p>
-            Have an invite code? <Link to="/register">Register here</Link>
+            New here? <Link to="/signup">Join StanBox</Link>
           </p>
         </div>
       </div>

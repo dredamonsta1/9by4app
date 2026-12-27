@@ -25,9 +25,8 @@ const Footer = () => {
           </div>
           <div className={styles.navCol}>
             <span className={styles.navLabel}>Account</span>
-            <Link to="/signup" className={styles.navLink}>Join Waitlist</Link>
-            <Link to="/register" className={styles.navLink}>Register</Link>
-            <Link to="/login" className={styles.navLink}>Login</Link>
+            <Link to="/signup" className={styles.navLink}>Join StanBox</Link>
+            <Link to="/login" className={styles.navLink}>Sign in</Link>
           </div>
         </nav>
 

@@ -87,9 +87,11 @@ describe("NavBar Component", () => {
 
     it("renders guest navigation links when not logged in", () => {
       renderWithProviders(<NavBar />);
-      expect(screen.getByText("Join Waitlist")).toBeInTheDocument();
-      expect(screen.getByText("Register")).toBeInTheDocument();
-      expect(screen.getByText("Login")).toBeInTheDocument();
+      // Story 48: two doors, not three.
+      expect(screen.getByText("Join StanBox")).toBeInTheDocument();
+      expect(screen.getByText("Sign in")).toBeInTheDocument();
+      expect(screen.queryByText("Register")).not.toBeInTheDocument();
+      expect(screen.queryByText("Join Waitlist")).not.toBeInTheDocument();
     });
 
     it("renders logout button when logged in", () => {
@@ -101,21 +103,15 @@ describe("NavBar Component", () => {
   });
 
   describe("Navigation Links", () => {
-    it("Join Waitlist link has correct href", () => {
+    it("Join StanBox link goes to the join page", () => {
       renderWithProviders(<NavBar />);
-      const link = screen.getByText("Join Waitlist").closest("a");
+      const link = screen.getByText("Join StanBox").closest("a");
       expect(link).toHaveAttribute("href", "/signup");
     });
 
-    it("Register link has correct href", () => {
+    it("Sign in link has correct href", () => {
       renderWithProviders(<NavBar />);
-      const link = screen.getByText("Register").closest("a");
-      expect(link).toHaveAttribute("href", "/register");
-    });
-
-    it("Login link has correct href", () => {
-      renderWithProviders(<NavBar />);
-      const loginLink = screen.getByText("Login").closest("a");
+      const loginLink = screen.getByText("Sign in").closest("a");
       expect(loginLink).toHaveAttribute("href", "/login");
     });
 
@@ -133,19 +129,19 @@ describe("NavBar Component", () => {
       expect(link).toHaveAttribute("href", "/profile");
     });
 
-    it("renders 4 links in list items when not logged in", () => {
-      // Videos (public, Story 31) + Join Waitlist + Register + Login.
+    it("renders 3 links in list items when not logged in", () => {
+      // Videos (public, Story 31) + Sign in + Join StanBox.
       renderWithProviders(<NavBar />);
       const listItems = screen.getAllByRole("listitem");
-      expect(listItems).toHaveLength(4);
+      expect(listItems).toHaveLength(3);
     });
   });
 
   describe("User Authentication - Not Logged In", () => {
     it("shows guest links when user is not logged in", () => {
       renderWithProviders(<NavBar />);
-      expect(screen.getByText("Login")).toBeInTheDocument();
-      expect(screen.getByText("Register")).toBeInTheDocument();
+      expect(screen.getByText("Sign in")).toBeInTheDocument();
+      expect(screen.getByText("Join StanBox")).toBeInTheDocument();
     });
 
     it("does not show Library or Logout when not logged in", () => {
@@ -173,8 +169,8 @@ describe("NavBar Component", () => {
 
     it("does not show guest links when user is logged in", () => {
       renderWithProviders(<NavBar />, { preloadedState: loggedInState });
-      expect(screen.queryByText("Login")).not.toBeInTheDocument();
-      expect(screen.queryByText("Join Waitlist")).not.toBeInTheDocument();
+      expect(screen.queryByText("Sign in")).not.toBeInTheDocument();
+      expect(screen.queryByText("Join StanBox")).not.toBeInTheDocument();
     });
 
     it("displays admin username correctly", () => {
@@ -318,7 +314,7 @@ describe("NavBar Component", () => {
 
     it("shows guest links when auth user is null", () => {
       renderWithProviders(<NavBar />);
-      expect(screen.getByText("Login")).toBeInTheDocument();
+      expect(screen.getByText("Sign in")).toBeInTheDocument();
     });
 
     it("updates when Redux state changes", () => {
@@ -326,7 +322,7 @@ describe("NavBar Component", () => {
       // action so the auth state actually mutates.
       const store = buildMockStore();
       const { rerender } = renderWithProviders(<NavBar />, { store });
-      expect(screen.getByText("Login")).toBeInTheDocument();
+      expect(screen.getByText("Sign in")).toBeInTheDocument();
 
       store.dispatch({
         type: "auth/setCredentials",
@@ -362,7 +358,7 @@ describe("NavBar Component", () => {
     it("all guest links are accessible", () => {
       renderWithProviders(<NavBar />);
       const links = screen.getAllByRole("link");
-      // logo + Join Waitlist + Register + Login
+      // logo + Videos + Sign in + Join StanBox
       expect(links.length).toBeGreaterThanOrEqual(3);
       links.forEach((link) => {
         expect(link).toHaveAttribute("href");
@@ -381,7 +377,7 @@ describe("NavBar Component", () => {
       };
 
       renderWithProviders(<NavBar />, { preloadedState });
-      expect(screen.getByText("Login")).toBeInTheDocument();
+      expect(screen.getByText("Sign in")).toBeInTheDocument();
     });
 
     it("handles user without username", () => {
@@ -402,7 +398,7 @@ describe("NavBar Component", () => {
       // safe default shape, so the navbar stays renderable instead of
       // crashing on the destructure.
       renderWithProviders(<NavBar />, { preloadedState: { auth: null } });
-      expect(screen.getByText("Login")).toBeInTheDocument();
+      expect(screen.getByText("Sign in")).toBeInTheDocument();
     });
   });
 

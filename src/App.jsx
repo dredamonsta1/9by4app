@@ -11,7 +11,7 @@ import HomePage from "./pages/HomePage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import Signup from "./components/Signup/Signup.jsx";
 import Login from "./components/login/Login.jsx";
-import Waitlist from "./components/Waitlist/Waitlist.jsx";
+import JoinGate from "./components/JoinGate/JoinGate.jsx";
 import Events from "./components/Events/Events";
 import Rooms from "./components/Rooms/Rooms";
 import Room from "./components/Rooms/Room";
@@ -80,7 +80,7 @@ const App = () => {
           <Route path="/artist/:artistId" element={<HomePage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/:userId" element={<ProfilePage />} />
-          <Route path="/signup" element={<Waitlist />} />
+          <Route path="/signup" element={<JoinGate />} />
           <Route path="/register" element={<Signup />} />
           <Route path="/login" element={<Login />} />
           <Route path="/events" element={<Events />} />
