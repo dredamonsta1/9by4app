@@ -55,3 +55,30 @@ describe("User Audit: event hosts", () => {
     expect(within(r).getByLabelText("promoter is an event host")).not.toBeChecked();
   });
 });
+
+describe("User Audit: what happens to a host's events", () => {
+  it("says their upcoming events are going on the map", async () => {
+    axiosInstance.patch.mockResolvedValue({ data: { user_id: 9, username: "promoter", is_event_host: true, events_to_place: 2 } });
+    render(<UserAudit />);
+    const r = await row("promoter");
+    await userEvent.click(within(r).getByLabelText("promoter is an event host"));
+    expect(await within(r).findByRole("status")).toHaveTextContent("Adding 2 upcoming events to the map");
+  });
+
+  it("says when their events came off the map", async () => {
+    axiosInstance.patch.mockResolvedValue({ data: { user_id: 10, username: "already", is_event_host: false, events_removed: 1 } });
+    render(<UserAudit />);
+    const r = await row("already");
+    await userEvent.click(within(r).getByLabelText("already is an event host"));
+    expect(await within(r).findByRole("status")).toHaveTextContent("Took 1 event off the map");
+  });
+
+  it("says nothing extra when no events are affected", async () => {
+    axiosInstance.patch.mockResolvedValue({ data: { user_id: 9, username: "promoter", is_event_host: true, events_to_place: 0 } });
+    render(<UserAudit />);
+    const r = await row("promoter");
+    await userEvent.click(within(r).getByLabelText("promoter is an event host"));
+    await within(r).findByText("Host");
+    expect(within(r).queryByRole("status")).not.toBeInTheDocument();
+  });
+});
