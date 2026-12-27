@@ -8,7 +8,7 @@ import GuestAddPrompt from "../../components/GuestAddPrompt/GuestAddPrompt";
 import axiosInstance from "../../utils/axiosInstance";
 
 // Story 48 round 1: while signup is open, anyone joins with an email code
-// and a username, and a countdown shows the open spots left. When it's
+// and a username (no count of spots is shown). When it's
 // invite-only, the invite code is back and /signup is the waitlist.
 
 vi.mock("../../utils/axiosInstance", () => ({
@@ -28,13 +28,14 @@ beforeEach(() => {
 });
 
 describe("Join StanBox while signup is open", () => {
-  it("shows the countdown and no invite code", async () => {
+  it("asks for no invite code, and shows no count of spots left", async () => {
     axiosInstance.get.mockImplementation(statusReply(OPEN));
     renderWithProviders(<Signup />);
 
-    expect(await screen.findByText(/^143 spots left\./)).toBeInTheDocument();
-    expect(screen.queryByText(/of 200/)).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Invite Code")).not.toBeInTheDocument();
+    await waitFor(() => expect(axiosInstance.get).toHaveBeenCalledWith("/auth/signup-status"));
+    await waitFor(() => expect(screen.queryByLabelText("Invite Code")).not.toBeInTheDocument());
+    expect(screen.queryByText(/spots? left/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/143/)).not.toBeInTheDocument();
   });
 
   it("signs up with just the email code and a username", async () => {
@@ -43,7 +44,7 @@ describe("Join StanBox while signup is open", () => {
       .mockResolvedValueOnce({ data: {} })
       .mockResolvedValueOnce({ data: { token: "t", user: { id: 9, username: "newfan" } } });
     renderWithProviders(<Signup />);
-    await screen.findByText(/spots left/);
+    await waitFor(() => expect(screen.queryByLabelText("Invite Code")).not.toBeInTheDocument());
 
     fireEvent.change(screen.getByPlaceholderText("email@example.com"), { target: { value: "New@Fan.com" } });
     fireEvent.change(screen.getByPlaceholderText("username"), { target: { value: "newfan" } });
@@ -63,7 +64,6 @@ describe("Join StanBox while signup is open", () => {
     axiosInstance.get.mockImplementation(statusReply(INVITE));
     renderWithProviders(<Signup />);
     expect(await screen.findByLabelText("Invite Code")).toBeInTheDocument();
-    expect(screen.queryByText(/spots left/)).not.toBeInTheDocument();
   });
 
   it("treats a failed status check as invite-only, today's rule", async () => {
