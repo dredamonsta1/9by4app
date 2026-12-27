@@ -35,9 +35,9 @@ export function useSignupStatus() {
   return status;
 }
 
-/** "143 of 200 spots left" */
+/** "143 spots left" */
 export function spotsLeftText({ remaining, cap }) {
   if (remaining == null || cap == null) return null;
-  if (remaining === 1) return `Last spot of ${cap} left`;
-  return `${remaining} of ${cap} spots left`;
+  if (remaining === 1) return "Last spot left";
+  return `${remaining} spots left`;
 }

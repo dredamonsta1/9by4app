@@ -32,7 +32,8 @@ describe("Join StanBox while signup is open", () => {
     axiosInstance.get.mockImplementation(statusReply(OPEN));
     renderWithProviders(<Signup />);
 
-    expect(await screen.findByText(/143 of 200 spots left/)).toBeInTheDocument();
+    expect(await screen.findByText(/^143 spots left\./)).toBeInTheDocument();
+    expect(screen.queryByText(/of 200/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Invite Code")).not.toBeInTheDocument();
   });
 
