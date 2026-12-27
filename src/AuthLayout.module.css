@@ -159,3 +159,16 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* Username availability, checked as you type */
+.nameOk {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-contrast, #d4ff3a);
+}
+
+.nameTaken {
+  font-size: 0.8rem;
+  color: #ff7a7a;
+  margin-right: 0.35rem;
+}
