@@ -72,6 +72,9 @@ const ProfilePage = () => {
   // Social
   const [followersList, setFollowersList] = useState([]);
   const [followingList, setFollowingList] = useState([]);
+  // Who *you* follow, so every Follow button starts right. On someone else's
+  // profile followingList is theirs, not yours. null = still loading.
+  const [myFollowingIds, setMyFollowingIds] = useState(null);
 
   // Profile image
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -167,6 +170,34 @@ const ProfilePage = () => {
       .then((res) => setFollowingList(Array.isArray(res.data) ? res.data : []))
       .catch(() => {});
   }, [targetUserId]);
+
+  useEffect(() => {
+    if (myId == null) return;
+    axiosInstance.get(`/users/${myId}/following`)
+      .then((res) => setMyFollowingIds(new Set((Array.isArray(res.data) ? res.data : []).map((u) => Number(u.user_id)))))
+      .catch(() => setMyFollowingIds(new Set()));
+  }, [myId]);
+
+  const iFollow = (id) => myFollowingIds?.has(Number(id)) ?? false;
+  const followsLoading = myFollowingIds === null;
+  const handleFollowChange = (user, nowFollowing) => {
+    const id = Number(user.user_id);
+    setMyFollowingIds((prev) => {
+      const next = new Set(prev ?? []);
+      if (nowFollowing) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+  // Following from their profile adds you to their Followers count.
+  const handleHeaderFollowChange = (nowFollowing) => {
+    handleFollowChange({ user_id: userId }, nowFollowing);
+    setFollowersList((prev) =>
+      nowFollowing
+        ? prev.some((u) => Number(u.user_id) === Number(myId)) ? prev : [...prev, { user_id: myId, username: currentUser?.username }]
+        : prev.filter((u) => Number(u.user_id) !== Number(myId))
+    );
+  };
 
   // User posts
   useEffect(() => {
@@ -453,7 +484,12 @@ const ProfilePage = () => {
             </>
           ) : (
             <>
-              <FollowButton targetUserId={Number(userId)} initialIsFollowing={false} />
+              <FollowButton
+                targetUserId={Number(userId)}
+                initialIsFollowing={iFollow(userId)}
+                pending={followsLoading}
+                onChange={handleHeaderFollowChange}
+              />
               <MessageButton targetUserId={Number(userId)} />
               {myId != null && (
                 <ModerationMenu
@@ -843,9 +879,9 @@ const ProfilePage = () => {
                     <div className={styles.followingActions}>
                       <FollowButton
                         targetUserId={user.user_id}
-                        initialIsFollowing={followingList.some(
-                          (f) => f.user_id === user.user_id
-                        )}
+                        initialIsFollowing={iFollow(user.user_id)}
+                        pending={followsLoading}
+                        onChange={(on) => handleFollowChange(user, on)}
                       />
                       <MessageButton targetUserId={user.user_id} />
                     </div>
@@ -874,7 +910,12 @@ const ProfilePage = () => {
                       </span>
                     </div>
                     <div className={styles.followingActions}>
-                      <FollowButton targetUserId={user.user_id} initialIsFollowing={false} />
+                      <FollowButton
+                        targetUserId={user.user_id}
+                        initialIsFollowing={iFollow(user.user_id)}
+                        pending={followsLoading}
+                        onChange={(on) => handleFollowChange(user, on)}
+                      />
                       <MessageButton targetUserId={user.user_id} />
                     </div>
                   </li>
@@ -972,9 +1013,9 @@ const ProfilePage = () => {
                     <div className={styles.followingActions}>
                       <FollowButton
                         targetUserId={user.user_id}
-                        initialIsFollowing={followingList.some(
-                          (f) => f.user_id === user.user_id
-                        )}
+                        initialIsFollowing={iFollow(user.user_id)}
+                        pending={followsLoading}
+                        onChange={(on) => handleFollowChange(user, on)}
                       />
                       <MessageButton targetUserId={user.user_id} />
                     </div>
@@ -1018,7 +1059,9 @@ const ProfilePage = () => {
                     <div className={styles.followingActions}>
                       <FollowButton
                         targetUserId={user.user_id}
-                        initialIsFollowing={true}
+                        initialIsFollowing={iFollow(user.user_id)}
+                        pending={followsLoading}
+                        onChange={(on) => handleFollowChange(user, on)}
                       />
                       <MessageButton targetUserId={user.user_id} />
                     </div>

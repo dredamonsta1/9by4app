@@ -1,9 +1,17 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axiosInstance from "../utils/axiosInstance";
 
-const FollowButton = ({ targetUserId, initialIsFollowing = false }) => {
+// `initialIsFollowing` usually arrives after the first render (the page loads
+// who you follow), so the button follows the prop when it changes rather
+// than freezing whatever it was on mount. `pending` = not known yet: the
+// button waits instead of claiming "Follow" for someone you already follow.
+const FollowButton = ({ targetUserId, initialIsFollowing = false, pending = false, onChange }) => {
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setIsFollowing(initialIsFollowing);
+  }, [initialIsFollowing]);
 
   const handleToggleFollow = async () => {
     const token = localStorage.getItem("token");
@@ -20,6 +28,7 @@ const FollowButton = ({ targetUserId, initialIsFollowing = false }) => {
     try {
       await axiosInstance[method](`/users/${targetUserId}/${endpoint}`);
       setIsFollowing(!isFollowing);
+      onChange?.(!isFollowing);
     } catch (error) {
       const message = error.response?.data?.message || error.message;
       console.error("Follow error:", message);
@@ -31,19 +40,19 @@ const FollowButton = ({ targetUserId, initialIsFollowing = false }) => {
   return (
     <button
       onClick={handleToggleFollow}
-      disabled={loading}
+      disabled={loading || pending}
       style={{
         padding: "8px 16px",
         backgroundColor: isFollowing ? "#ccc" : "#007bff",
         color: isFollowing ? "black" : "white",
         border: "none",
         borderRadius: "4px",
-        cursor: loading ? "not-allowed" : "pointer",
+        cursor: loading || pending ? "not-allowed" : "pointer",
         fontWeight: "bold",
         marginLeft: "10px",
       }}
     >
-      {loading ? "..." : isFollowing ? "Unfollow" : "Follow"}
+      {loading || pending ? "..." : isFollowing ? "Unfollow" : "Follow"}
     </button>
   );
 };
