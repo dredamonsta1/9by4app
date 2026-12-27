@@ -168,8 +168,8 @@ export default function EventCard({ event, currentUser, onDelete, onChange }) {
           )}
           {signedIn && !mine && !imported && event.user_id && (
             <ModerationMenu
-              reportLabel="Report the host"
-              reportTarget={{ type: "user", id: event.user_id, preview: `Event: ${event.title}` }}
+              reportLabel="Report this event"
+              reportTarget={{ type: "event", id: event.event_id, preview: `Event: ${event.title}` }}
               userId={event.user_id}
               username={event.username}
               onBlocked={() => onDelete?.()}
