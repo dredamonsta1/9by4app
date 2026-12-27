@@ -87,10 +87,18 @@ describe("/signup", () => {
     expect(await screen.findByRole("heading", { name: "Join StanBox" })).toBeInTheDocument();
   });
 
-  it("is the waitlist when invite-only", async () => {
+  it("is 'make your own list' when invite-only and you have no invite", async () => {
     axiosInstance.get.mockImplementation(statusReply(INVITE));
     renderWithProviders(route);
-    expect(await screen.findByRole("heading", { name: "Join the Waitlist" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Go ahead and make your own list" })).toBeInTheDocument();
+  });
+
+  it("is the form when invite-only and you came with an invite", async () => {
+    axiosInstance.get.mockImplementation(statusReply(INVITE));
+    localStorage.setItem("stanbox_invite", JSON.stringify({ code: "7K3QM2XH", inviter_username: "junovale" }));
+    renderWithProviders(route);
+    expect(await screen.findByRole("heading", { name: "Join StanBox" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Invite Code")).toHaveValue("7K3QM2XH");
   });
 });
 

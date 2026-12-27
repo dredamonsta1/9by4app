@@ -29,6 +29,7 @@ import DeleteAccount from "../../components/DeleteAccount/DeleteAccount";
 import ModerationMenu from "../../components/Moderation/ModerationMenu";
 import BlockedAccounts from "../../components/Moderation/BlockedAccounts";
 import { showPublicCount } from "../../utils/publicCounts";
+import InvitesPanel from "../../components/InvitesPanel/InvitesPanel";
 import OnboardingChecklist, {
   ONBOARDING_TARGET,
   ONBOARDING_DISMISSED_KEY,
@@ -551,6 +552,9 @@ const ProfilePage = () => {
           }
         />
       )}
+
+      {/* ── Invites (Story 48 round 2): your link and how many you have. ── */}
+      {isOwnProfile && <InvitesPanel />}
 
       {/* ── Section 4: Top 20 List ── */}
       <section className={styles.section}>
