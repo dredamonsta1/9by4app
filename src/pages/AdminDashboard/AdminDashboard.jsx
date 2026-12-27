@@ -12,10 +12,12 @@ import AlbumCommerce from "../../components/Admin/AlbumCommerce.jsx";
 import GlobalSettings from "../../components/Admin/GlobalSettings.jsx";
 import RevenueSplit from "../../components/Admin/RevenueSplit.jsx";
 import ModerationQueue from "../../components/Admin/ModerationQueue.jsx";
+import ReportsQueue from "../../components/Admin/ReportsQueue.jsx";
 
 const AdminDashboard = () => {
   const [apiStatus, setApiStatus] = useState({ music: "checking..." });
   const [flaggedCount, setFlaggedCount] = useState(0);
+  const [reportCount, setReportCount] = useState(0);
 
   const [stats, setStats] = useState({
     total_users: 0,
@@ -183,6 +185,11 @@ const AdminDashboard = () => {
         </section>
       </div>
       <div className={styles.adminContainer}>
+        <section className={styles.quickActions}>
+          <h2>Reports{reportCount > 0 ? ` (${reportCount})` : ""}</h2>
+          <ReportsQueue onCountChange={setReportCount} />
+        </section>
+
         <section className={styles.quickActions}>
           <h2>User Audit</h2>
           <UserAudit />
