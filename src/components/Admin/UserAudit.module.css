@@ -184,3 +184,11 @@
   font-size: 0.8rem;
   color: var(--color-error);
 }
+
+.hostToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import axiosInstance from "../../utils/axiosInstance";
 import styles from "./UserAudit.module.css";
 import InviteTopUp from "./InviteTopUp";
+import EventHostToggle from "./EventHostToggle";
 
 const ROLE_OPTIONS = ["user", "admin", "agent"];
 
@@ -100,6 +101,7 @@ function UserAudit() {
                 <th>Role</th>
                 <th>Posts</th>
                 <th>Invites</th>
+                <th title="Their events show on the map and in Near me">Event host</th>
                 <th>Joined</th>
                 <th>Actions</th>
               </tr>
@@ -119,6 +121,14 @@ function UserAudit() {
                       user={u}
                       onChange={(left) =>
                         setUsers((prev) => prev.map((x) => (x.user_id === u.user_id ? { ...x, invites_left: left } : x)))
+                      }
+                    />
+                  </td>
+                  <td>
+                    <EventHostToggle
+                      user={u}
+                      onChange={(isHost) =>
+                        setUsers((prev) => prev.map((x) => (x.user_id === u.user_id ? { ...x, is_event_host: isHost } : x)))
                       }
                     />
                   </td>
