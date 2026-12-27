@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["2UMJU8XVAH.com.stanbox"],
+        "components": [
+          { "/": "/i/*", "comment": "Invite links open the StanBox app when it's installed" }
+        ]
+      }
+    ]
+  }
+}
