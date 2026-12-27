@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import axiosInstance from "../../utils/axiosInstance";
 import styles from "./UserAudit.module.css";
+import InviteTopUp from "./InviteTopUp";
 
 const ROLE_OPTIONS = ["user", "admin", "agent"];
 
@@ -98,6 +99,7 @@ function UserAudit() {
                 <th>Email</th>
                 <th>Role</th>
                 <th>Posts</th>
+                <th>Invites</th>
                 <th>Joined</th>
                 <th>Actions</th>
               </tr>
@@ -112,6 +114,14 @@ function UserAudit() {
                     <span className={`${styles.roleBadge} ${styles[u.role]}`}>{u.role}</span>
                   </td>
                   <td className={styles.count}>{u.post_count}</td>
+                  <td>
+                    <InviteTopUp
+                      user={u}
+                      onChange={(left) =>
+                        setUsers((prev) => prev.map((x) => (x.user_id === u.user_id ? { ...x, invites_left: left } : x)))
+                      }
+                    />
+                  </td>
                   <td className={styles.date}>{new Date(u.created_at).toLocaleDateString()}</td>
                   <td className={styles.actions}>
                     <select
