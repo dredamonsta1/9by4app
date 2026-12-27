@@ -135,3 +135,15 @@
   cursor: not-allowed;
   border-color: transparent;
 }
+
+/* Story 48: the open-signup countdown */
+.spotsLeft {
+  margin: -0.5rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--color-contrast-glow, rgba(212, 255, 58, 0.12));
+  color: var(--color-contrast, #d4ff3a);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}

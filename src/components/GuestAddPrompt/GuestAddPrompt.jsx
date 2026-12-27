@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { setPendingStan } from "../../utils/pendingStan";
+import { useSignupStatus } from "../../hooks/useSignupStatus";
 import styles from "./GuestAddPrompt.module.css";
 
 /**
@@ -15,6 +16,10 @@ import styles from "./GuestAddPrompt.module.css";
  */
 const GuestAddPrompt = ({ artist, artistName, onClose }) => {
   const displayName = artist?.artist_name ?? artistName;
+  // Story 48: "Join StanBox" while anyone can sign up; the waitlist wording
+  // only when it's invite-only.
+  const { open } = useSignupStatus();
+  const joinWord = open ? "Join StanBox" : "Join the waitlist";
 
   const handleSignupClick = () => {
     setPendingStan(artist);
@@ -47,8 +52,8 @@ const GuestAddPrompt = ({ artist, artistName, onClose }) => {
         </h2>
         <p className={styles.body}>
           {displayName
-            ? `Join the waitlist and ${displayName} is your first pick — then vote to shape the culture.`
-            : "Join the waitlist to add artists to your Top 20 and vote to shape the culture."}
+            ? `${joinWord} and ${displayName} is your first pick — then vote to shape the culture.`
+            : `${joinWord} to add artists to your Top 20 and vote to shape the culture.`}
         </p>
         <div className={styles.actions}>
           <Link
@@ -56,7 +61,7 @@ const GuestAddPrompt = ({ artist, artistName, onClose }) => {
             className={styles.primary}
             onClick={handleSignupClick}
           >
-            Join the Waitlist
+            {open ? "Join StanBox" : "Join the Waitlist"}
           </Link>
           <button
             type="button"

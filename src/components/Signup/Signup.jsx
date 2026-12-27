@@ -5,12 +5,20 @@ import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
 import { redeemPendingStan } from "../../redux/actions/profileListActions";
 import axiosInstance from "../../utils/axiosInstance";
+import { useSignupStatus, spotsLeftText } from "../../hooks/useSignupStatus";
 import styles from "../../AuthLayout.module.css";
 import stanboxLogo from "../../assets/stanbox-logo.svg";
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
-function Signup() {
+// Join StanBox (Story 48). While signup is open, an email code and a
+// username are all it takes, and a countdown shows the open spots left.
+// When it's invite-only, an invite code is required as before.
+function Signup({ signupStatus }) {
+  const fetchedStatus = useSignupStatus();
+  const status = signupStatus ?? fetchedStatus;
+  const inviteRequired = status.inviteRequired;
+  const spotsLeft = status.open ? spotsLeftText(status) : null;
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -81,7 +89,7 @@ function Signup() {
 
   const handleSendCode = async (e) => {
     e.preventDefault();
-    if (!email.trim() || !username.trim() || !inviteCode.trim()) {
+    if (!email.trim() || !username.trim() || (inviteRequired && !inviteCode.trim())) {
       setMessage({ text: "All fields are required.", type: "error" });
       return;
     }
@@ -118,7 +126,7 @@ function Signup() {
         email: normalizedEmail(),
         code: code.trim(),
         username: username.trim(),
-        invite_code: inviteCode.trim().toUpperCase(),
+        ...(inviteCode.trim() ? { invite_code: inviteCode.trim().toUpperCase() } : {}),
       });
       const { token, user } = res.data;
       localStorage.setItem("token", token);
@@ -134,7 +142,9 @@ function Signup() {
       setMessage({
         text:
           err.response?.data?.message ||
-          "Could not activate your account. Check your invite + code.",
+          (inviteRequired
+            ? "Could not activate your account. Check your invite + code."
+            : "Could not activate your account. Check your code."),
         type: "error",
       });
     } finally {
@@ -147,13 +157,18 @@ function Signup() {
       <div className={styles.authCard}>
         <img src={stanboxLogo} alt="StanBox" className={styles.authLogo} />
         <h1 className={styles.title}>
-          {step === "details" ? "Creator Registration" : "Confirm your email"}
+          {step === "details" ? "Join StanBox" : "Confirm your email"}
         </h1>
         <p className={styles.subtitle}>
           {step === "details"
-            ? "Enter your details — we'll email you a 6-digit code to activate."
+            ? "Build your Top 20 and shape the rankings. We'll email you a 6-digit code to finish."
             : `We sent a 6-digit code to ${email}. Enter it below to finish.`}
         </p>
+        {step === "details" && spotsLeft && (
+          <p className={styles.spotsLeft} role="status">
+            {spotsLeft}. StanBox goes invite-only when they're gone.
+          </p>
+        )}
 
         {message.text && (
           <div
@@ -183,19 +198,22 @@ function Signup() {
               />
             </div>
 
-            <div className={styles.formGroup}>
-              <label>Invite Code</label>
-              <input
-                type="text"
-                className={styles.input}
-                value={inviteCode}
-                onChange={(e) => setInviteCode(e.target.value)}
-                placeholder="ENTER-CODE"
-                required
-                readOnly={!!searchParams.get("code")}
-                disabled={sending}
-              />
-            </div>
+            {inviteRequired && (
+              <div className={styles.formGroup}>
+                <label htmlFor="invite-code">Invite Code</label>
+                <input
+                  id="invite-code"
+                  type="text"
+                  className={styles.input}
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="ENTER-CODE"
+                  required
+                  readOnly={!!searchParams.get("code")}
+                  disabled={sending}
+                />
+              </div>
+            )}
 
             <div className={styles.formGroup}>
               <label>Choose Username</label>
@@ -239,7 +257,7 @@ function Signup() {
                 sending ||
                 !email.trim() ||
                 !username.trim() ||
-                !inviteCode.trim()
+                (inviteRequired && !inviteCode.trim())
               }
             >
               {sending ? "Sending code…" : "Send code"}

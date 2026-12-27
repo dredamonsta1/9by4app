@@ -48,7 +48,7 @@ describe("Signup (passwordless)", () => {
   describe("Step 1 — details", () => {
     it("renders the title + email, invite code, and username inputs", () => {
       renderSignup();
-      expect(screen.getByText(/creator registration/i)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Join StanBox" })).toBeInTheDocument();
       expect(
         screen.getByPlaceholderText(/email@example.com/i),
       ).toBeInTheDocument();

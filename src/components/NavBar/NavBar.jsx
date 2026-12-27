@@ -152,23 +152,20 @@ const NavBar = () => {
           </li>
           {!user ? (
             <>
+              {/* Story 48: two doors, not three. /signup is the join page
+                  (open signup or the waitlist, depending on the mode). */}
+              <li>
+                <Link to="/login" onClick={closeMenu}>
+                  Sign in
+                </Link>
+              </li>
               <li>
                 <Link
                   to="/signup"
                   onClick={closeMenu}
                   className={styles.highlight}
                 >
-                  Join Waitlist
-                </Link>
-              </li>
-              <li>
-                <Link to="/register" onClick={closeMenu}>
-                  Register
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" onClick={closeMenu}>
-                  Login
+                  Join StanBox
                 </Link>
               </li>
             </>
