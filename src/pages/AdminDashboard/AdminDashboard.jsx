@@ -4,6 +4,7 @@ import axiosInstance from "../../utils/axiosInstance";
 import { Link } from "react-router-dom";
 import styles from "./AdminDashboard.module.css";
 import WaitlistManager from "../../components/Admin/WaitlistManager.jsx";
+import SecretListManager from "../../components/Admin/SecretListManager.jsx";
 import AgentManager from "../../components/Admin/AgentManager.jsx";
 import UserAudit from "../../components/Admin/UserAudit.jsx";
 import ArtistLinkages from "../../components/Admin/ArtistLinkages.jsx";
@@ -76,6 +77,12 @@ const AdminDashboard = () => {
           >
             Spotify/MB Aggregator: {apiStatus.music}
           </div>
+        </section>
+
+        {/* Story 48 round 2: strangers' saved lists once signup is invite-only. */}
+        <section className={styles.waitlistSection}>
+          <h2>Secret Waitlist</h2>
+          <SecretListManager />
         </section>
 
         <section className={styles.waitlistSection}>

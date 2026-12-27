@@ -287,3 +287,39 @@
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   }
 }
+
+/* Story 48 round 2: an artist's invite suggests them first */
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-contrast);
+  background: rgba(212, 255, 58, 0.06);
+}
+
+.suggestionImg {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.suggestionText {
+  flex: 1;
+  min-width: 180px;
+  color: var(--color-text-bright);
+  font-size: 0.9rem;
+}
+
+.linkBtn {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+}

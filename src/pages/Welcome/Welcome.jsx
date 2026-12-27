@@ -10,6 +10,7 @@ import {
 } from "../../redux/actions/profileListActions";
 import { ONBOARDING_TARGET } from "../../components/OnboardingChecklist/OnboardingChecklist";
 import { WELCOME_SKIPPED_KEY } from "../../components/FirstRunGate/FirstRunGate";
+import { readSuggestedArtist, clearSuggestedArtist } from "../../utils/invite";
 import styles from "./Welcome.module.css";
 
 // Same vocabulary as FiltersBar. Duplicated rather than imported because that
@@ -56,6 +57,13 @@ const Welcome = () => {
 
   const [personality, setPersonality] = useState(null);
   const [revealing, setRevealing] = useState(false);
+  // Joined through an artist's invite link: suggest them first (Story 48
+  // round 2). Suggested, never added for you: clout has to stay real.
+  const [suggested, setSuggested] = useState(() => readSuggestedArtist());
+  const dropSuggestion = () => {
+    clearSuggestedArtist();
+    setSuggested(null);
+  };
 
   const count = list.length;
   const remaining = Math.max(ONBOARDING_TARGET - count, 0);
@@ -195,6 +203,28 @@ const Welcome = () => {
           </span>
         </div>
       </header>
+
+      {suggested && !list.some((a) => a.artist_id === suggested.artist_id) && (
+        <div className={styles.suggestion} role="region" aria-label="Suggested first pick">
+          {suggested.image_url && <img src={resolveImageUrl(suggested.image_url, null)} alt="" className={styles.suggestionImg} />}
+          <span className={styles.suggestionText}>
+            You came from {suggested.artist_name}'s invite. Start your Top 20 with them?
+          </span>
+          <button
+            type="button"
+            className={styles.primaryBtn}
+            onClick={() => {
+              add({ artist_id: suggested.artist_id, artist_name: suggested.artist_name, image_url: suggested.image_url });
+              dropSuggestion();
+            }}
+          >
+            Add {suggested.artist_name}
+          </button>
+          <button type="button" className={styles.linkBtn} onClick={dropSuggestion}>
+            No thanks
+          </button>
+        </div>
+      )}
 
       <form className={styles.searchRow} onSubmit={submitSearch} role="search">
         <input

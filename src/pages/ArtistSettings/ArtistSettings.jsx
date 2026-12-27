@@ -7,6 +7,7 @@ import StripeOnboardingSection from "../../components/StripeOnboardingSection/St
 import SocialsSection from "../../components/SocialsSection/SocialsSection";
 import YourMusic from "../../components/YourMusic/YourMusic";
 import EmotesSection from "../../components/EmotesSection/EmotesSection";
+import InvitesPanel from "../../components/InvitesPanel/InvitesPanel";
 import styles from "./ArtistSettings.module.css";
 
 const FIELDS = [
@@ -218,6 +219,9 @@ const ArtistSettings = () => {
       <YourMusic />
 
       <EmotesSection artistId={artistId} />
+
+      {/* Verified artists get 50 invites for their fans (Story 48 round 2). */}
+      <InvitesPanel />
 
       {loading && <p className={styles.muted}>Loading your world…</p>}
       {error && <p className={styles.errorBanner}>{error}</p>}

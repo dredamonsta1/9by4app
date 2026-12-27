@@ -6,6 +6,7 @@ import { setCredentials } from "../../store/authSlice";
 import { redeemPendingStan } from "../../redux/actions/profileListActions";
 import axiosInstance from "../../utils/axiosInstance";
 import { useSignupStatus, spotsLeftText } from "../../hooks/useSignupStatus";
+import { readInvite, clearInvite, saveSuggestedArtist } from "../../utils/invite";
 import styles from "../../AuthLayout.module.css";
 import stanboxLogo from "../../assets/stanbox-logo.svg";
 
@@ -26,7 +27,10 @@ function Signup({ signupStatus }) {
   // Step 1 details that ride through to verify.
   const [email, setEmail] = useState(searchParams.get("email") || "");
   const [username, setUsername] = useState("");
-  const [inviteCode, setInviteCode] = useState(searchParams.get("code") || "");
+  // Story 48 round 2: an invite link remembered from /i/CODE fills the code
+  // and says who invited you. A code in the URL (an approval email) wins.
+  const [invite] = useState(() => readInvite());
+  const [inviteCode, setInviteCode] = useState(searchParams.get("code") || invite?.code || "");
 
   const [step, setStep] = useState("details"); // 'details' | 'code'
   const [code, setCode] = useState("");
@@ -128,7 +132,12 @@ function Signup({ signupStatus }) {
         username: username.trim(),
         ...(inviteCode.trim() ? { invite_code: inviteCode.trim().toUpperCase() } : {}),
       });
-      const { token, user } = res.data;
+      const { token, user, suggested_artist_id: suggestedId } = res.data;
+      clearInvite();
+      // Joined through an artist's link: /welcome suggests that artist first.
+      if (suggestedId && invite?.artist_id === suggestedId) {
+        saveSuggestedArtist({ artist_id: suggestedId, artist_name: invite.artist_name, image_url: invite.artist_image_url });
+      }
       localStorage.setItem("token", token);
       dispatch(setCredentials({ user, token }));
       // Credit the artist this user was trying to stan before the auth wall
@@ -164,6 +173,13 @@ function Signup({ signupStatus }) {
             ? "Build your Top 20 and shape the rankings. We'll email you a 6-digit code to finish."
             : `We sent a 6-digit code to ${email}. Enter it below to finish.`}
         </p>
+        {step === "details" && invite?.inviter_username && (
+          <p className={styles.inviteBanner} role="status">
+            {invite.artist_name
+              ? `${invite.artist_name} invited you to StanBox.`
+              : `${invite.inviter_username} invited you to StanBox.`}
+          </p>
+        )}
         {step === "details" && spotsLeft && (
           <p className={styles.spotsLeft} role="status">
             {spotsLeft}. StanBox goes invite-only when they're gone.
