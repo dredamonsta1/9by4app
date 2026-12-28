@@ -555,3 +555,35 @@ describe("ProfilePage — Beef & Alliance Map", () => {
     expect(axiosInstance.get).not.toHaveBeenCalledWith("/communities/relationships");
   });
 });
+
+// The Community section (user search + similar taste) used to sit under the
+// activity feed. It's now a strip that comes before the profile column.
+describe("ProfilePage — Community strip", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    axiosInstance.get.mockImplementation((url) => {
+      if (url.startsWith("/profile/list")) return Promise.resolve({ data: { list: listFixture } });
+      if (url.startsWith("/users/search")) return Promise.resolve({ data: [{ user_id: 9, username: "mojo" }] });
+      if (url.includes("/followers") || url.includes("/following")) return Promise.resolve({ data: [] });
+      return Promise.resolve({ data: [] });
+    });
+  });
+
+  it("puts the user search before the rest of the profile on your own profile", async () => {
+    renderOwnProfile([]);
+    const search = await screen.findByRole("textbox", { name: "Search users" });
+    const community = screen.getByRole("region", { name: "Community" });
+    const header = screen.getByRole("heading", { name: /top 20/i });
+
+    expect(community.contains(search)).toBe(true);
+    expect(community.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("still finds people", async () => {
+    renderOwnProfile([]);
+    await userEvent.type(await screen.findByRole("textbox", { name: "Search users" }), "mo");
+
+    expect(await screen.findByRole("link", { name: "mojo" })).toHaveAttribute("href", "/profile/9");
+  });
+});
