@@ -85,6 +85,7 @@ const ProfilePage = () => {
   // Music personality
   const [personality, setPersonality] = useState(null);
   const [personalityLoading, setPersonalityLoading] = useState(false);
+  const [personalityError, setPersonalityError] = useState(null);
   const [personalityPublic, setPersonalityPublic] = useState(false);
 
   // First-run onboarding
@@ -297,6 +298,7 @@ const ProfilePage = () => {
 
   const handleAnalyzeTaste = async () => {
     setPersonalityLoading(true);
+    setPersonalityError(null);
     try {
       const artists = profileList.map((a) => ({
         artist_name: a.artist_name || a.name,
@@ -306,6 +308,12 @@ const ProfilePage = () => {
       setPersonality({ title: res.data.title, description: res.data.description });
     } catch (err) {
       console.error("Failed to analyze taste:", err);
+      // 503 = Gemini is down (credits, quota); the API says so in words.
+      setPersonalityError(
+        err?.response?.status === 503 && err.response.data?.message
+          ? err.response.data.message
+          : "Couldn't read your taste just now. Try again in a moment."
+      );
     } finally {
       setPersonalityLoading(false);
     }
@@ -568,6 +576,7 @@ const ProfilePage = () => {
           eligible={personalityEligible}
           onAnalyze={handleAnalyzeTaste}
           onVisibilityChange={handlePersonalityVisibility}
+          error={personalityError}
         />
       ) : (
         // Someone else's public personality. /users/:id/profile only

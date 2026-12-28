@@ -419,6 +419,38 @@ describe("ProfilePage — first-run onboarding", () => {
         screen.getByRole("heading", { name: /top 20/i })
       ).toBeInTheDocument();
     });
+
+    it("says Music Personality is taking a break when Gemini is down (503), and a retry clears it", async () => {
+      axiosInstance.post.mockRejectedValueOnce({
+        response: { status: 503, data: { message: "Music Personality is taking a break. Try again in a little while." } },
+      });
+      const { store } = renderOwnProfile([artist(1), artist(2)]);
+      await screen.findByText("2 of 3 artists picked");
+
+      store.dispatch({
+        type: "profileList/setProfileListSuccess",
+        payload: [artist(1), artist(2), artist(3)],
+      });
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/taking a break/i);
+
+      await userEvent.click(screen.getByRole("button", { name: /analyze my taste/i }));
+      expect(await screen.findByText("Dusty Fingers")).toBeInTheDocument();
+      expect(screen.queryByText(/taking a break/i)).not.toBeInTheDocument();
+    });
+
+    it("shows a general message for other failures", async () => {
+      axiosInstance.post.mockRejectedValueOnce({ response: { status: 500, data: { message: "Failed to analyze music personality." } } });
+      const { store } = renderOwnProfile([artist(1), artist(2)]);
+      await screen.findByText("2 of 3 artists picked");
+
+      store.dispatch({
+        type: "profileList/setProfileListSuccess",
+        payload: [artist(1), artist(2), artist(3)],
+      });
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't read your taste just now. Try again in a moment.");
+    });
   });
 });
 

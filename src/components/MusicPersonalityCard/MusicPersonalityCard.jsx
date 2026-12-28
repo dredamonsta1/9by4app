@@ -16,6 +16,10 @@ import styles from "./MusicPersonalityCard.module.css";
  *
  * Renders nothing below the artist threshold: at that point the onboarding
  * checklist occupies this slot and is already explaining what's missing.
+ *
+ * `error`: why the last analyze or regenerate failed, shown under the button
+ * (e.g. "taking a break" while Gemini is down, Story 43). Before, a failure
+ * only went to the console and the button just did nothing.
  */
 const MusicPersonalityCard = ({
   personality,
@@ -27,7 +31,14 @@ const MusicPersonalityCard = ({
   ownerName,
   onAnalyze,
   onVisibilityChange,
+  error = null,
 }) => {
+  const errorLine = error ? (
+    <p className={styles.error} role="alert">
+      {error}
+    </p>
+  ) : null;
+
   // Someone else's profile. The backend only sends the personality fields
   // when the owner has made them public, so having them here *is* the
   // permission check — there's nothing further to gate on. No controls, no
@@ -75,6 +86,7 @@ const MusicPersonalityCard = ({
         <button type="button" className={styles.primaryBtn} onClick={onAnalyze}>
           Analyze my taste
         </button>
+        {errorLine}
       </section>
     );
   }
@@ -105,6 +117,7 @@ const MusicPersonalityCard = ({
           Regenerate
         </button>
       </div>
+      {errorLine}
     </section>
   );
 };
