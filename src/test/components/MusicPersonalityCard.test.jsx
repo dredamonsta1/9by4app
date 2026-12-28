@@ -190,4 +190,26 @@ describe("MusicPersonalityCard", () => {
       expect(screen.queryByText("Dusty Fingers")).not.toBeInTheDocument();
     });
   });
+
+  describe("error", () => {
+    it("shows why analyzing failed under the button", () => {
+      render(<MusicPersonalityCard personality={null} error="Music Personality is taking a break." />);
+
+      expect(screen.getByRole("alert")).toHaveTextContent("Music Personality is taking a break.");
+      expect(screen.getByRole("button", { name: /analyze my taste/i })).toBeInTheDocument();
+    });
+
+    it("shows a failed regenerate under the existing personality", () => {
+      render(<MusicPersonalityCard personality={personality} error="Try again later." />);
+
+      expect(screen.getByText("Dusty Fingers")).toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent("Try again later.");
+    });
+
+    it("shows nothing when there's no error", () => {
+      render(<MusicPersonalityCard personality={personality} />);
+
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+  });
 });
