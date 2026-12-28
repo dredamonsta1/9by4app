@@ -430,7 +430,104 @@ const ProfilePage = () => {
 
   // ─── Render ──────────────────────────────────────────────────────────────
 
+  // Community (user search + people with similar taste), own profile only.
+  // A sticky strip on the left on wide screens, a block at the top on phones;
+  // it used to sit at the bottom, under the activity feed, where nobody
+  // found the search.
+  const community = isOwnProfile ? (
+        <section className={`${styles.section} ${styles.railSection}`} aria-label="Community">
+          <h2 className={styles.sectionTitle}>Community</h2>
+
+          <div className={styles.communitySearch}>
+            <input
+              className={styles.userSearchBar}
+              type="text"
+              placeholder="Search users..."
+              aria-label="Search users"
+              value={userSearchTerm}
+              onChange={(e) => setUserSearchTerm(e.target.value)}
+            />
+            {userSearchLoading && (
+              <p className={styles.loadingText}>Searching...</p>
+            )}
+            {!userSearchLoading &&
+              userSearchTerm.length > 1 &&
+              userSearchResults.length === 0 && (
+                <p className={styles.loadingText}>No users found.</p>
+              )}
+            {userSearchResults.length > 0 && (
+              <ul className={styles.userSearchResultsList}>
+                {userSearchResults.map((user) => (
+                  <li key={user.user_id} className={styles.userSearchResultItem}>
+                    <Link
+                      to={`/profile/${user.user_id}`}
+                      className={styles.followingUsername}
+                    >
+                      {user.username}
+                    </Link>
+                    <div className={styles.followingActions}>
+                      <FollowButton
+                        targetUserId={user.user_id}
+                        initialIsFollowing={iFollow(user.user_id)}
+                        pending={followsLoading}
+                        onChange={(on) => handleFollowChange(user, on)}
+                      />
+                      <MessageButton targetUserId={user.user_id} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {tasteSuggestions.length > 0 && (
+            <>
+              <h3 className={styles.subSectionTitle}>People with similar taste</h3>
+              <ul className={styles.followingList}>
+                {tasteSuggestions.map((user) => (
+                  <li key={user.user_id} className={styles.suggestionItem}>
+                    <div>
+                      <Link
+                        to={`/profile/${user.user_id}`}
+                        className={styles.followingUsername}
+                      >
+                        {user.username}
+                      </Link>
+                      <span className={styles.overlapBadge}>
+                        {user.overlap_count}{" "}
+                        {user.overlap_count === 1 ? "artist" : "artists"} in common
+                      </span>
+                    </div>
+                    <div className={styles.followingActions}>
+                      <FollowButton
+                        targetUserId={user.user_id}
+                        initialIsFollowing={iFollow(user.user_id)}
+                        pending={followsLoading}
+                        onChange={(on) => handleFollowChange(user, on)}
+                      />
+                      <MessageButton targetUserId={user.user_id} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {/* StanCard retired — the Top 20 shrine above carries tier and
+              tenure per artist now, so a second card describing the same
+              relationships was the duplication we just undid for the
+              personality. */}
+
+          {/* The Beef & Alliance Map (components/BeefAllianceMap) is hidden,
+              not deleted: artist_relationships is empty, so it only ever
+              flashed "Building alliance map..." and vanished, and it showed
+              the same global list to everyone. Story 38 revisits it. */}
+        </section>
+  ) : null;
+
   return (
+    <div className={community ? styles.withRail : undefined}>
+    {community && <aside className={styles.rail}>{community}</aside>}
     <div className={styles.profilePage}>
 
       {/* ── Section 1: Profile Header ── */}
@@ -854,97 +951,6 @@ const ProfilePage = () => {
           /events and via EventCreator on the artist world page, so nothing
           here was the only home for a feature. */}
 
-      {/* ── Community Section (own profile only) ── */}
-      {isOwnProfile && (
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Community</h2>
-
-          <div className={styles.communitySearch}>
-            <input
-              className={styles.userSearchBar}
-              type="text"
-              placeholder="Search users..."
-              value={userSearchTerm}
-              onChange={(e) => setUserSearchTerm(e.target.value)}
-            />
-            {userSearchLoading && (
-              <p className={styles.loadingText}>Searching...</p>
-            )}
-            {!userSearchLoading &&
-              userSearchTerm.length > 1 &&
-              userSearchResults.length === 0 && (
-                <p className={styles.loadingText}>No users found.</p>
-              )}
-            {userSearchResults.length > 0 && (
-              <ul className={styles.userSearchResultsList}>
-                {userSearchResults.map((user) => (
-                  <li key={user.user_id} className={styles.userSearchResultItem}>
-                    <Link
-                      to={`/profile/${user.user_id}`}
-                      className={styles.followingUsername}
-                    >
-                      {user.username}
-                    </Link>
-                    <div className={styles.followingActions}>
-                      <FollowButton
-                        targetUserId={user.user_id}
-                        initialIsFollowing={iFollow(user.user_id)}
-                        pending={followsLoading}
-                        onChange={(on) => handleFollowChange(user, on)}
-                      />
-                      <MessageButton targetUserId={user.user_id} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {tasteSuggestions.length > 0 && (
-            <>
-              <h3 className={styles.subSectionTitle}>People with similar taste</h3>
-              <ul className={styles.followingList}>
-                {tasteSuggestions.map((user) => (
-                  <li key={user.user_id} className={styles.suggestionItem}>
-                    <div>
-                      <Link
-                        to={`/profile/${user.user_id}`}
-                        className={styles.followingUsername}
-                      >
-                        {user.username}
-                      </Link>
-                      <span className={styles.overlapBadge}>
-                        {user.overlap_count}{" "}
-                        {user.overlap_count === 1 ? "artist" : "artists"} in common
-                      </span>
-                    </div>
-                    <div className={styles.followingActions}>
-                      <FollowButton
-                        targetUserId={user.user_id}
-                        initialIsFollowing={iFollow(user.user_id)}
-                        pending={followsLoading}
-                        onChange={(on) => handleFollowChange(user, on)}
-                      />
-                      <MessageButton targetUserId={user.user_id} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-
-          {/* StanCard retired — the Top 20 shrine above carries tier and
-              tenure per artist now, so a second card describing the same
-              relationships was the duplication we just undid for the
-              personality. */}
-
-          {/* The Beef & Alliance Map (components/BeefAllianceMap) is hidden,
-              not deleted: artist_relationships is empty, so it only ever
-              flashed "Building alliance map..." and vanished, and it showed
-              the same global list to everyone. Story 38 revisits it. */}
-        </section>
-      )}
-
       {/* ── Create Artist (own profile, collapsible) ── */}
       {isOwnProfile && (
         <section className={styles.section}>
@@ -1137,6 +1143,7 @@ const ProfilePage = () => {
           onClose={() => setActiveCommunityArtistId(null)}
         />
       )}
+    </div>
     </div>
   );
 };

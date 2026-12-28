@@ -10,6 +10,77 @@
   min-height: 100vh;
 }
 
+/* ── Own profile: Community strip on the left ─────────────────────────── */
+/* Wide screens: a sticky strip beside the profile column. Phones and
+   tablets: one column, the strip first (search at the top of the page). */
+.withRail {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 720px);
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0 1rem;
+}
+
+.withRail > .profilePage {
+  margin: 0;
+  padding-left: 0;
+  padding-right: 0;
+  width: 100%;
+}
+
+.rail {
+  position: sticky;
+  top: 80px;
+  align-self: start;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding-top: 2rem;
+}
+
+.railSection {
+  padding: 1rem 1.1rem;
+}
+
+/* 300px is too narrow for name + Follow + Message on one line: the
+   buttons drop under the name. */
+.railSection .userSearchResultItem,
+.railSection .suggestionItem {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.railSection .userSearchResultItem > a,
+.railSection .suggestionItem > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.railSection .suggestionItem > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.railSection .overlapBadge {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 1060px) {
+  .withRail {
+    grid-template-columns: minmax(0, 720px);
+    gap: 0;
+  }
+  .rail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-top: 1.5rem;
+  }
+  .withRail > .profilePage {
+    padding-top: 1.25rem;
+  }
+}
+
 /* ── Shared section shell ──────────────────────────────────────────────── */
 
 .section {
