@@ -31,6 +31,7 @@
 
 .bigRank,
 .bigRankTop {
+  font-family: var(--font-display);
   font-size: clamp(0.9rem, 1.6vw, 1.1rem);
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -42,8 +43,11 @@
 }
 
 .bigName {
+  font-family: var(--font-display);
   margin: 0;
-  font-size: clamp(2.2rem, 7.5vw, 6rem);
+  /* Unbounded is wide: on a phone the minimum has to come down, or a long
+     single word (XXXTENTACION) breaks mid-word at 390px. */
+  font-size: clamp(1.5rem, 8vw, 6rem);
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: -0.03em;
@@ -204,6 +208,7 @@
 
 .rank,
 .rankTop {
+  font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 800;
   color: var(--color-accent-light);
