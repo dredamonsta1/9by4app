@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import styles from "./Footer.module.css";
+import AppStoreBadge from "../AppStoreBadge/AppStoreBadge";
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -13,6 +14,7 @@ const Footer = () => {
         <div className={styles.brand}>
           <Link to="/" className={styles.logo}>StanBox</Link>
           <p className={styles.tagline}>The culture's ranking system.</p>
+          <AppStoreBadge className={styles.appBadge} />
         </div>
 
         {/* Nav links */}

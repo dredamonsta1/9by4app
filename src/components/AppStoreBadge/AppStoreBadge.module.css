@@ -1,0 +1,12 @@
+.badge {
+  display: inline-block;
+  line-height: 0;
+  /* Apple asks for clear space around the badge. */
+  padding: 4px 0;
+}
+
+.badge img {
+  height: 40px;
+  width: auto;
+  display: block;
+}
