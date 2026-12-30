@@ -14,6 +14,7 @@ import RevenueSplit from "../../components/Admin/RevenueSplit.jsx";
 import ModerationQueue from "../../components/Admin/ModerationQueue.jsx";
 import ReportsQueue from "../../components/Admin/ReportsQueue.jsx";
 import JobHealth from "../../components/Admin/JobHealth.jsx";
+import SignupSources from "../../components/Admin/SignupSources.jsx";
 
 const AdminDashboard = () => {
   const [apiStatus, setApiStatus] = useState({ music: "checking..." });
@@ -189,6 +190,11 @@ const AdminDashboard = () => {
         <section className={styles.quickActions}>
           <h2>Reports{reportCount > 0 ? ` (${reportCount})` : ""}</h2>
           <ReportsQueue onCountChange={setReportCount} />
+        </section>
+
+        <section className={styles.quickActions}>
+          <h2>Signups</h2>
+          <SignupSources />
         </section>
 
         {/* Story 43: Gemini and scheduled-job health; the "AI is down" email points here. */}
