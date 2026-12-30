@@ -16,6 +16,7 @@ import ReportsQueue from "../../components/Admin/ReportsQueue.jsx";
 import JobHealth from "../../components/Admin/JobHealth.jsx";
 import SignupSources from "../../components/Admin/SignupSources.jsx";
 import BarPrompts from "../../components/Admin/BarPrompts.jsx";
+import TriviaReview from "../../components/Admin/TriviaReview.jsx";
 
 const AdminDashboard = () => {
   const [apiStatus, setApiStatus] = useState({ music: "checking..." });
@@ -196,6 +197,11 @@ const AdminDashboard = () => {
         <section className={styles.quickActions}>
           <h2>Signups</h2>
           <SignupSources />
+        </section>
+
+        <section className={styles.quickActions} id="daily-trivia">
+          <h2>Daily Trivia</h2>
+          <TriviaReview />
         </section>
 
         <section className={styles.quickActions} id="bar-of-the-week">

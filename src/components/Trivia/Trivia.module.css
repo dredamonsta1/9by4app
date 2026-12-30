@@ -1,0 +1,171 @@
+/* Daily trivia card (feed). Chartreuse only on the right answer + streak. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--color-bg-card, #142030);
+  border: 1px solid #1e3450;
+  border-radius: 10px;
+}
+
+.done {
+  gap: 0.35rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent-light, #00b4d8);
+}
+
+.streak {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-contrast, #d6ff3d);
+}
+
+.prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+@media (max-width: 420px) {
+  .choices {
+    grid-template-columns: 1fr;
+  }
+}
+
+.choice {
+  padding: 0.55rem 0.6rem;
+  border: 1px solid #1e3450;
+  border-radius: 8px;
+  background: rgba(10, 20, 32, 0.6);
+  color: var(--color-text-primary, #e0e6ed);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--color-accent, #0077b6);
+}
+
+.choice:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #ff8a8a;
+}
+
+.right {
+  font-weight: 700;
+  color: var(--color-contrast, #d6ff3d);
+}
+
+.wrong {
+  font-weight: 700;
+  color: #ff9a9a;
+  overflow-wrap: anywhere;
+}
+
+.signup {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-accent-light, #00b4d8);
+}
+
+.explanation {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--color-text-secondary, #8899aa);
+  overflow-wrap: anywhere;
+}
+
+.details summary {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #8899aa);
+  cursor: pointer;
+}
+
+.bars {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-primary, #e0e6ed);
+}
+
+.barLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barTrack {
+  height: 6px;
+  border-radius: 3px;
+  background: #1e3450;
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent, #0077b6);
+}
+
+.barRight .barFill {
+  background: var(--color-contrast, #d6ff3d);
+}
+
+.barPct {
+  text-align: right;
+  color: var(--color-text-secondary, #8899aa);
+}
