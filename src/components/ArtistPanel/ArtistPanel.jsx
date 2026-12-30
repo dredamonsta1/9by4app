@@ -40,6 +40,7 @@ import { showPublicCount } from "../../utils/publicCounts";
 import { postTargetType } from "../Moderation/reportReasons";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import LyricAnnotationCard from "../Lyrics/LyricAnnotationCard";
+import BarPromptCard from "../Lyrics/BarPromptCard";
 import { annotationFromFeedPost } from "../../utils/lyricsApi";
 import AlbumDropPost from "../Feed/AlbumDropPost";
 import NewReleasesStrip from "../Feed/NewReleasesStrip";
@@ -248,6 +249,15 @@ export const FeedPost = ({ post, currentUserId, onPlayMusic, onDelete, onBlocked
         <LyricAnnotationCard
           annotation={annotationFromFeedPost(post)}
           currentUserId={currentUserId}
+        />
+      ) : post.bar_prompt_id ? (
+        <BarPromptCard
+          prompt={{
+            id: post.bar_prompt_id,
+            title: post.bar_prompt_title,
+            ends_at: post.bar_prompt_ends_at,
+            entry_count: post.bar_prompt_entry_count,
+          }}
         />
       ) : (
         (post.content || post.caption) && (

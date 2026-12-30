@@ -678,10 +678,7 @@
   margin: 0;
 }
 
-/* #bars hint under the text composer (Story 50). */
-.barsHint {
-  display: block;
-  margin-top: 0.4rem;
-  font-size: 0.78rem;
-  color: var(--color-text-secondary, #8899aa);
+/* Bar breakdown takes the full row under the four 2×2 tiles. */
+.categoryTileWide {
+  grid-column: 1 / -1;
 }
