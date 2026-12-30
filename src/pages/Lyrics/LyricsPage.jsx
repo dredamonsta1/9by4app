@@ -11,11 +11,14 @@ import {
 import { resolveImageUrl } from "../../utils/imageUrl";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import UpvoteButton from "../../components/Lyrics/UpvoteButton";
+import BreakdownForm from "../../components/Lyrics/BreakdownForm";
 import styles from "../../components/Lyrics/Lyrics.module.css";
 
-// A song's lyrics with every fan annotation (Story 50). Lines with notes are
-// highlighted; picking one opens its notes, the artist's own first, then by
-// upvotes. Public, like artist pages; annotating needs an account.
+// A song's bar breakdowns (Story 50). With the artist's lyrics: the lyrics,
+// lines with notes highlighted; picking one opens its notes, the artist's
+// own first, then by upvotes. Without: fans quote the line themselves, and
+// breakdowns of the same line are grouped, best first. Public, like artist
+// pages; writing one needs an account.
 export default function LyricsPage() {
   const { trackId } = useParams();
   const { page, loading, error, reload } = useLyricsPage(trackId);
@@ -38,6 +41,7 @@ export default function LyricsPage() {
 
   const lines = page.lines ?? [];
   const detached = page.detached ?? [];
+  const groups = page.groups ?? [];
 
   return (
     <main className={styles.page}>
@@ -48,7 +52,7 @@ export default function LyricsPage() {
           className={styles.pageCover}
         />
         <div>
-          <p className={styles.kicker}>Lyrics</p>
+          <p className={styles.kicker}>{lines.length ? "Lyrics" : "Bar breakdowns"}</p>
           <h1 className={styles.pageTitle}>{page.title}</h1>
           <p className={styles.pageSub}>
             <Link to={`/artist/${page.artist_id}`}>{page.artist_name}</Link>
@@ -58,7 +62,43 @@ export default function LyricsPage() {
       </header>
 
       {lines.length === 0 ? (
-        <p className={styles.pickerMuted}>The artist hasn&rsquo;t added lyrics for this song.</p>
+        <section>
+          <p className={styles.pageHint}>
+            The artist hasn&rsquo;t added lyrics for this song, so fans quote the line they&rsquo;re breaking down.
+          </p>
+          {isLoggedIn ? (
+            <div className={styles.formSection}>
+              <BreakdownForm
+                song={{ track_id: page.track_id, title: page.title, artist_name: page.artist_name, has_lyrics: false }}
+                onPosted={reload}
+              />
+            </div>
+          ) : (
+            <p className={styles.pickerMuted}>
+              <Link to="/login">Sign in</Link> to break down a bar.
+            </p>
+          )}
+          {groups.length === 0 ? (
+            <p className={styles.pickerMuted}>No breakdowns of this song yet.</p>
+          ) : (
+            groups.map((g) => (
+              <div key={g.line_key} className={styles.lineGroup}>
+                <blockquote className={styles.quote}>“{g.line_text}”</blockquote>
+                {g.annotations.map((a) => (
+                  <NoteItem
+                    key={a.id}
+                    note={a}
+                    currentUserId={currentUserId}
+                    onDelete={async (id) => {
+                      await deleteAnnotation(id);
+                      await reload();
+                    }}
+                  />
+                ))}
+              </div>
+            ))
+          )}
+        </section>
       ) : (
         <>
           <p className={styles.pageHint}>
@@ -102,7 +142,7 @@ export default function LyricsPage() {
         </>
       )}
 
-      {detached.length > 0 && (
+      {lines.length > 0 && detached.length > 0 && (
         <section className={styles.detached}>
           <h2 className={styles.sectionTitle}>Notes on lines that changed</h2>
           <p className={styles.pageHint}>The artist edited or removed these lines since fans wrote about them.</p>
@@ -176,6 +216,11 @@ function NoteItem({ note, currentUserId, onDelete, quote = false }) {
       <div className={styles.noteHead}>
         <span className={styles.noteUser}>@{note.username}</span>
         {note.is_artist && <span className={styles.artistChip}>✓ Artist&rsquo;s note</span>}
+        {note.bar_of_week && (
+          <Link to={`/bars/prompts/${note.prompt_id}`} className={styles.winnerChip}>
+            🏆 Bar of the week
+          </Link>
+        )}
         <span className={styles.noteTime}>{formatRelativeTime(note.created_at)}</span>
       </div>
       <p className={styles.note}>{note.body}</p>

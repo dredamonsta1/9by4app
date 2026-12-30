@@ -20,10 +20,11 @@ vi.mock("react-toastify", () => ({
 }));
 
 import axiosInstance from "../../utils/axiosInstance";
-import { hasBarsTag, stripBarsTag, annotationFromFeedPost } from "../../utils/lyricsApi";
+import { annotationFromFeedPost, quoteProblem, formatPromptTime } from "../../utils/lyricsApi";
 import { FeedPost } from "../../components/ArtistPanel/ArtistPanel";
 import UploadModal from "../../components/UploadModal/UploadModal";
 import LyricsPage from "../../pages/Lyrics/LyricsPage";
+import PromptPage from "../../pages/Lyrics/PromptPage";
 import TrackList from "../../components/YourMusic/TrackList";
 
 const LINES = ["Woke up early on a Monday", "", "This the hook, say it twice", "Last line"];
@@ -60,18 +61,17 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("#bars tag", () => {
-  it("finds the tag as its own word, any case", () => {
-    expect(hasBarsTag("#bars this line")).toBe(true);
-    expect(hasBarsTag("so good #BARS")).toBe(true);
-    expect(hasBarsTag("#bars, wow")).toBe(true);
-    expect(hasBarsTag("#barsoom")).toBe(false);
-    expect(hasBarsTag("no tag")).toBe(false);
+describe("quote check", () => {
+  it("allows up to 2 lines and 150 characters", () => {
+    expect(quoteProblem("one line")).toBeNull();
+    expect(quoteProblem("one\ntwo")).toBeNull();
+    expect(quoteProblem("   ")).toMatch(/Type the line/);
+    expect(quoteProblem("a\nb\nc")).toMatch(/2 lines/);
+    expect(quoteProblem("x".repeat(151))).toMatch(/150/);
   });
 
-  it("strips the tag from the note (the server adds it back)", () => {
-    expect(stripBarsTag("#bars  this is about   time")).toBe("this is about time");
-    expect(stripBarsTag("so good #bars")).toBe("so good");
+  it("shows prompt times on New York time", () => {
+    expect(formatPromptTime("2027-01-04T04:59:59Z")).toBe("Sun, Jan 3, 11:59 PM ET");
   });
 });
 
@@ -128,67 +128,141 @@ describe("annotation post in the feed", () => {
   it("maps feed fields to the annotation shape", () => {
     expect(annotationFromFeedPost(feedPost)).toMatchObject({ id: 1, track_id: 9, is_artist: true, vote_count: 4 });
   });
+
+  it("marks a Bar of the week entry, and the winner", () => {
+    const { unmount } = renderWithProviders(
+      <ul><FeedPost post={{ ...feedPost, lyric_prompt_id: 4 }} currentUserId={5} onPlayMusic={() => {}} /></ul>
+    );
+    expect(screen.getByRole("link", { name: "Bar of the week entry" })).toHaveAttribute("href", "/bars/prompts/4");
+    unmount();
+    renderWithProviders(
+      <ul><FeedPost post={{ ...feedPost, lyric_prompt_id: 4, lyric_bar_of_week: true }} currentUserId={5} onPlayMusic={() => {}} /></ul>
+    );
+    expect(screen.getByRole("link", { name: /🏆 Bar of the week/ })).toBeInTheDocument();
+    expect(screen.queryByText("Bar of the week entry")).not.toBeInTheDocument();
+  });
+
+  it("draws a prompt post as the prompt card", () => {
+    const ends = new Date(Date.now() + 86_400_000).toISOString();
+    renderWithProviders(
+      <ul>
+        <FeedPost
+          post={{
+            id: 90, post_type: "text", user_id: 99, username: "StanBox",
+            content: "🎤 Bar of the week: Best opener …", created_at: new Date().toISOString(),
+            bar_prompt_id: 4, bar_prompt_title: "Best opener", bar_prompt_ends_at: ends, bar_prompt_entry_count: 1,
+          }}
+          currentUserId={5}
+          onPlayMusic={() => {}}
+        />
+      </ul>
+    );
+    expect(screen.getByText("Best opener")).toBeInTheDocument();
+    expect(screen.getByText(/1 entry · closes/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Enter or vote" })).toHaveAttribute("href", "/bars/prompts/4");
+    expect(screen.queryByText(/^🎤 Bar of the week: Best opener/)).not.toBeInTheDocument();
+  });
 });
 
-describe("composer: #bars", () => {
-  const openText = () => {
+describe("composer: Bar breakdown", () => {
+  const artist = { artist_id: 3, artist_name: "E2E Lyricist" };
+  const openPrompt = { id: 4, title: "Best opener", open: true };
+  const openComposer = () => {
     renderWithProviders(<UploadModal isOpen onClose={vi.fn()} onPostCreated={vi.fn()} />, {
       preloadedState: { auth: { user: { user_id: 5 }, isLoggedIn: true } },
     });
-    fireEvent.click(screen.getByRole("button", { name: /text/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Bar breakdown/ }));
   };
-
-  beforeEach(() => {
-    axiosInstance.get.mockImplementation((url) => {
-      if (url === "/lyrics/songs") return Promise.resolve({ data: [song] });
+  const pickSong = async (s = song) => {
+    fireEvent.change(screen.getByLabelText("Whose song?"), { target: { value: "E2E" } });
+    fireEvent.click(await screen.findByRole("button", { name: "E2E Lyricist" }));
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp(s.title) }));
+  };
+  const wire = ({ songs = [{ ...song, has_lyrics: false }], prompts = [] } = {}) =>
+    axiosInstance.get.mockImplementation((url, opts) => {
+      if (url === "/artists") return Promise.resolve({ data: { artists: [artist] } });
+      if (url === "/lyrics/songs") return Promise.resolve({ data: opts?.params?.artist_id === 3 ? songs : [] });
       if (url === "/lyrics/tracks/9") return Promise.resolve({ data: page() });
+      if (url === "/lyrics/prompts") return Promise.resolve({ data: prompts });
       return Promise.resolve({ data: [] });
     });
-  });
 
-  it("a plain post still goes to /feed/text", async () => {
-    openText();
-    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: "hello" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^post$/i })));
-    expect(axiosInstance.post).toHaveBeenCalledWith("/feed/text", { content: "hello" });
-  });
-
-  it("with #bars, picks a song and a line, and posts the note as an annotation", async () => {
-    axiosInstance.post.mockResolvedValue({ data: { id: 1 } });
-    openText();
-    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), {
-      target: { value: "#bars it's about repetition" },
+  it("a plain text post still goes to /feed/text, even with #bars in it", async () => {
+    wire();
+    renderWithProviders(<UploadModal isOpen onClose={vi.fn()} onPostCreated={vi.fn()} />, {
+      preloadedState: { auth: { user: { user_id: 5 }, isLoggedIn: true } },
     });
-    const post = screen.getByRole("button", { name: /^post$/i });
+    fireEvent.click(screen.getByRole("button", { name: /^T\s*Text$/ }));
+    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: "#bars hello" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^post$/i })));
+    expect(axiosInstance.post).toHaveBeenCalledWith("/feed/text", { content: "#bars hello" });
+  });
+
+  it("on a song without lyrics, the fan types the line and posts it", async () => {
+    wire();
+    axiosInstance.post.mockResolvedValue({ data: { id: 1 } });
+    openComposer();
+    await pickSong();
+    const post = screen.getByRole("button", { name: "Post breakdown" });
     expect(post).toBeDisabled();
-
-    fireEvent.click(await screen.findByRole("button", { name: /First Song/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "This the hook, say it twice" }));
-    // Blank lines are verse breaks, not choices.
-    expect(screen.getAllByRole("button", { name: /Woke up|hook|Last line/ })).toHaveLength(3);
+    fireEvent.change(screen.getByLabelText("The line"), { target: { value: "Woke up early\non a Monday" } });
+    fireEvent.change(screen.getByLabelText("What does it mean?"), { target: { value: "grind" } });
     expect(post).toBeEnabled();
-
     await act(async () => fireEvent.click(post));
     expect(axiosInstance.post).toHaveBeenCalledWith("/lyrics/tracks/9/annotations", {
-      line_index: 2,
-      body: "it's about repetition",
+      line_text: "Woke up early\non a Monday",
+      body: "grind",
     });
-    expect(axiosInstance.post).not.toHaveBeenCalledWith("/feed/text", expect.anything());
+    expect(await screen.findByText("Posted!")).toBeInTheDocument();
   });
 
-  it("needs a note, not just the tag", async () => {
-    openText();
-    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: "#bars" } });
-    fireEvent.click(await screen.findByRole("button", { name: /First Song/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Last line" }));
-    expect(screen.getByRole("button", { name: /^post$/i })).toBeDisabled();
+  it("refuses a third line before sending", async () => {
+    wire();
+    openComposer();
+    await pickSong();
+    fireEvent.change(screen.getByLabelText("The line"), { target: { value: "a\nb\nc" } });
+    fireEvent.change(screen.getByLabelText("What does it mean?"), { target: { value: "x" } });
+    expect(screen.getByText(/Quote at most 2 lines/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Post breakdown" })).toBeDisabled();
   });
 
-  it("says when no song has lyrics yet", async () => {
-    axiosInstance.get.mockResolvedValue({ data: [] });
-    openText();
-    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: "#bars x" } });
-    expect(await screen.findByText(/No songs have lyrics yet/)).toBeInTheDocument();
+  it("on a song with lyrics, the fan taps the line", async () => {
+    wire({ songs: [{ ...song, has_lyrics: true }] });
+    axiosInstance.post.mockResolvedValue({ data: { id: 1 } });
+    openComposer();
+    await pickSong();
+    fireEvent.click(await screen.findByRole("button", { name: "This the hook, say it twice" }));
+    expect(screen.queryByLabelText("The line")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("What does it mean?"), { target: { value: "repetition" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Post breakdown" })));
+    expect(axiosInstance.post).toHaveBeenCalledWith("/lyrics/tracks/9/annotations", { line_index: 2, body: "repetition" });
+  });
+
+  it("enters the open Bar of the week unless unticked", async () => {
+    wire({ prompts: [openPrompt] });
+    axiosInstance.post.mockResolvedValue({ data: { id: 1 } });
+    openComposer();
+    await pickSong();
+    fireEvent.change(screen.getByLabelText("The line"), { target: { value: "a bar" } });
+    fireEvent.change(screen.getByLabelText("What does it mean?"), { target: { value: "x" } });
+    expect(await screen.findByLabelText(/Enter Bar of the week: “Best opener”/)).toBeChecked();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Post breakdown" })));
+    expect(axiosInstance.post).toHaveBeenCalledWith("/lyrics/tracks/9/annotations", {
+      line_text: "a bar",
+      body: "x",
+      prompt_id: 4,
+    });
+  });
+
+  it("shows the server's refusal", async () => {
+    wire();
+    axiosInstance.post.mockRejectedValue({ response: { data: { message: "You've entered this prompt 3 times already." } } });
+    openComposer();
+    await pickSong();
+    fireEvent.change(screen.getByLabelText("The line"), { target: { value: "a bar" } });
+    fireEvent.change(screen.getByLabelText("What does it mean?"), { target: { value: "x" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Post breakdown" })));
+    expect(await screen.findByText(/3 times already/)).toBeInTheDocument();
   });
 });
 
@@ -247,6 +321,91 @@ describe("lyrics page", () => {
     axiosInstance.get.mockResolvedValue({ data: page({ lines: [] }) });
     renderPage();
     expect(await screen.findByText(/hasn’t added lyrics/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  it("without lyrics, groups breakdowns by line and lets a fan quote a new one", async () => {
+    const a1 = annotation({ id: 5, line_index: null, line_text: "Typed bar", body: "first take" });
+    const a2 = annotation({ id: 6, line_index: null, line_text: "typed bar!", body: "second take", user_id: 7 });
+    axiosInstance.get.mockResolvedValue({
+      data: page({ lines: [], detached: [a1, a2], groups: [{ line_key: "typed bar", line_text: "Typed bar", annotations: [a1, a2] }] }),
+    });
+    axiosInstance.post.mockResolvedValue({ data: { id: 7 } });
+    renderPage({ user: { id: 5 }, isLoggedIn: true });
+    expect(await screen.findByText("“Typed bar”")).toBeInTheDocument();
+    expect(screen.getByText("first take")).toBeInTheDocument();
+    expect(screen.getByText("second take")).toBeInTheDocument();
+    // Notes on a no-lyrics song aren't "lines that changed".
+    expect(screen.queryByText("Notes on lines that changed")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("The line"), { target: { value: "new bar" } });
+    fireEvent.change(screen.getByLabelText("What does it mean?"), { target: { value: "take" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Post breakdown" })));
+    expect(axiosInstance.post).toHaveBeenCalledWith("/lyrics/tracks/9/annotations", { line_text: "new bar", body: "take" });
+    await waitFor(() => expect(axiosInstance.get).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("Bar of the week page", () => {
+  const prompt = (extra = {}) => ({
+    id: 4, title: "Best opener", body: "Any genre.", open: true,
+    ends_at: "2027-01-04T04:59:59Z", decided_at: null, winner_annotation_id: null,
+    entries: [annotation({ id: 1, prompt_id: 4, vote_count: 3 }), annotation({ id: 2, prompt_id: 4, user_id: 5, vote_count: 1 })],
+    ...extra,
+  });
+  const renderPrompt = (auth = { user: null, isLoggedIn: false }) =>
+    render(
+      <Provider store={buildMockStore({ auth: { ...auth, loading: false, error: null, claimRequests: [] } })}>
+        <MemoryRouter initialEntries={["/bars/prompts/4"]}>
+          <Routes>
+            <Route path="/bars/prompts/:promptId" element={<PromptPage />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>
+    );
+
+  it("shows the prompt, when it closes, and its entries in order", async () => {
+    axiosInstance.get.mockResolvedValue({ data: prompt() });
+    renderPrompt();
+    expect(await screen.findByRole("heading", { name: "Best opener" })).toBeInTheDocument();
+    expect(screen.getByText(/Closes Sun, Jan 3, 11:59 PM ET/)).toBeInTheDocument();
+    expect(screen.getByText("2 entries")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  it("lets a signed-in fan enter with the prompt attached", async () => {
+    axiosInstance.get.mockImplementation((url) => {
+      if (url === "/lyrics/prompts/4") return Promise.resolve({ data: prompt() });
+      if (url === "/artists") return Promise.resolve({ data: { artists: [{ artist_id: 3, artist_name: "E2E Lyricist" }] } });
+      if (url === "/lyrics/songs") return Promise.resolve({ data: [{ ...song, has_lyrics: false }] });
+      return Promise.resolve({ data: [] });
+    });
+    axiosInstance.post.mockResolvedValue({ data: { id: 9 } });
+    renderPrompt({ user: { id: 5 }, isLoggedIn: true });
+    fireEvent.change(await screen.findByLabelText("Whose song?"), { target: { value: "E2E" } });
+    fireEvent.click(await screen.findByRole("button", { name: "E2E Lyricist" }));
+    fireEvent.click(await screen.findByRole("button", { name: /First Song/ }));
+    fireEvent.change(screen.getByLabelText("The line"), { target: { value: "opening bar" } });
+    fireEvent.change(screen.getByLabelText("What does it mean?"), { target: { value: "sets it up" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Post breakdown" })));
+    expect(axiosInstance.post).toHaveBeenCalledWith("/lyrics/tracks/9/annotations", {
+      line_text: "opening bar",
+      body: "sets it up",
+      prompt_id: 4,
+    });
+  });
+
+  it("stops offering the form after 3 entries, and says when it's closed", async () => {
+    const mine = [1, 2, 3].map((id) => annotation({ id, user_id: 5, prompt_id: 4 }));
+    axiosInstance.get.mockResolvedValue({ data: prompt({ entries: mine }) });
+    const { unmount } = renderPrompt({ user: { id: 5 }, isLoggedIn: true });
+    expect(await screen.findByText(/entered 3 times/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Whose song?")).not.toBeInTheDocument();
+    unmount();
+    axiosInstance.get.mockResolvedValue({
+      data: prompt({ open: false, decided_at: "2027-01-04T05:00:00Z", winner_annotation_id: 1 }),
+    });
+    renderPrompt({ user: { id: 5 }, isLoggedIn: true });
+    expect(await screen.findByText(/The winner is first below/)).toBeInTheDocument();
   });
 });
 

@@ -15,6 +15,7 @@ import ModerationQueue from "../../components/Admin/ModerationQueue.jsx";
 import ReportsQueue from "../../components/Admin/ReportsQueue.jsx";
 import JobHealth from "../../components/Admin/JobHealth.jsx";
 import SignupSources from "../../components/Admin/SignupSources.jsx";
+import BarPrompts from "../../components/Admin/BarPrompts.jsx";
 
 const AdminDashboard = () => {
   const [apiStatus, setApiStatus] = useState({ music: "checking..." });
@@ -195,6 +196,11 @@ const AdminDashboard = () => {
         <section className={styles.quickActions}>
           <h2>Signups</h2>
           <SignupSources />
+        </section>
+
+        <section className={styles.quickActions} id="bar-of-the-week">
+          <h2>Bar of the Week</h2>
+          <BarPrompts />
         </section>
 
         {/* Story 43: Gemini and scheduled-job health; the "AI is down" email points here. */}

@@ -29,6 +29,7 @@ import Welcome from "./pages/Welcome/Welcome";
 import Crate from "./pages/Crate/Crate";
 import LyricsPage from "./pages/Lyrics/LyricsPage";
 import BarsPage from "./pages/Lyrics/BarsPage";
+import PromptPage from "./pages/Lyrics/PromptPage";
 import FirstRunGate from "./components/FirstRunGate/FirstRunGate";
 import ContentCreators from "./pages/ContentCreators/ContentCreators.jsx";
 import ArtistDashboard from "./pages/ArtistDashboard/ArtistDashboard.jsx";
@@ -113,6 +114,7 @@ const App = () => {
           <Route path="/crate/:slug" element={<Crate />} />
           <Route path="/lyrics/:trackId" element={<LyricsPage />} />
           <Route path="/bars" element={<BarsPage />} />
+          <Route path="/bars/prompts/:promptId" element={<PromptPage />} />
           <Route path="/picks" element={<QuarterlyChart />} />
           <Route path="/picks/:year" element={<QuarterlyChart />} />
           <Route path="/picks/:year/:quarter" element={<QuarterlyChart />} />

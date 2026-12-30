@@ -459,3 +459,98 @@
   flex-direction: column;
   gap: 0.35rem;
 }
+
+/* ── Bar breakdowns + Bar of the week ─────────────────── */
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The winner is the week's #1: chartreuse, like rank #1. */
+.winnerChip,
+.entryChip {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.winnerChip {
+  background: var(--color-contrast, #d6ff3d);
+  color: var(--color-contrast-ink, #0a1420);
+}
+
+.entryChip {
+  border: 1px solid #1e3450;
+  color: var(--color-text-secondary, #8899aa);
+}
+
+.winnerChip:hover,
+.entryChip:hover {
+  text-decoration: underline;
+}
+
+a.primaryBtn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.promptCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.8rem 0.9rem;
+  background: rgba(10, 20, 32, 0.5);
+  border: 1px solid #1e3450;
+  border-left: 3px solid var(--color-contrast, #d6ff3d);
+  border-radius: 8px;
+}
+
+.promptTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.promptCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: var(--color-text-primary, #e0e6ed);
+  cursor: pointer;
+}
+
+.promptCheck input {
+  margin-top: 0.2rem;
+}
+
+.lineGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid #1e3450;
+}
+
+.entryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.formSection {
+  margin: 1.25rem 0;
+}

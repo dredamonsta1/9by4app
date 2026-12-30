@@ -12,9 +12,22 @@ export default function LyricAnnotationCard({ annotation, currentUserId, showSon
   const canVote = !!currentUserId && currentUserId !== a.user_id;
   return (
     <div className={styles.card}>
-      <Link to="/bars" className={styles.tag}>
-        #bars
-      </Link>
+      <div className={styles.tagRow}>
+        <Link to="/bars" className={styles.tag}>
+          #bars
+        </Link>
+        {a.bar_of_week ? (
+          <Link to={`/bars/prompts/${a.prompt_id}`} className={styles.winnerChip}>
+            🏆 Bar of the week
+          </Link>
+        ) : (
+          a.prompt_id && (
+            <Link to={`/bars/prompts/${a.prompt_id}`} className={styles.entryChip}>
+              Bar of the week entry
+            </Link>
+          )
+        )}
+      </div>
       <blockquote className={styles.quote}>“{a.line_text}”</blockquote>
       <div className={styles.noteRow}>
         {a.is_artist && <span className={styles.artistChip}>✓ Artist&rsquo;s note</span>}
