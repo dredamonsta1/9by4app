@@ -22,6 +22,7 @@ import axiosInstance from "../../utils/axiosInstance";
 import { resolveImageUrl } from "../../utils/imageUrl";
 import { setCredentials } from "../../store/authSlice";
 import Top20Shrine from "../../components/Top20Shrine/Top20Shrine";
+import { fetchTriviaStats } from "../../utils/triviaApi";
 import QuarterlyPicks from "../../components/QuarterlyPicks/QuarterlyPicks";
 import DiscoveryPlaylists from "../../components/DiscoveryPlaylists/DiscoveryPlaylists";
 import CrateShare from "../../components/CrateShare/CrateShare";
@@ -59,6 +60,19 @@ const ProfilePage = () => {
   const myId = currentUser?.id ?? currentUser?.user_id;
   const isOwnProfile = !userId || (myId != null && String(myId) === String(userId));
   const targetUserId = isOwnProfile ? myId : userId;
+
+  // Daily trivia streak, shown beside the Top 20 count once they've played.
+  const [triviaStats, setTriviaStats] = useState(null);
+  useEffect(() => {
+    if (!targetUserId) return undefined;
+    let cancelled = false;
+    fetchTriviaStats(targetUserId)
+      .then((s) => !cancelled && setTriviaStats(s))
+      .catch(() => !cancelled && setTriviaStats(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [targetUserId]);
   const hydratedProfileList = profileList.filter(Boolean);
   const favoritedArtistIds = new Set(profileList.map((a) => a.artist_id));
   const listFull = profileList.length >= MAX_FAVORITE_ARTISTS;
@@ -630,6 +644,15 @@ const ProfilePage = () => {
           <span className={styles.statNumber}>{displayedList.length}</span>
           <span className={styles.statLabel}>Top 20</span>
         </div>
+        {triviaStats?.answered > 0 && (
+          <>
+            <div className={styles.statDivider} />
+            <div className={styles.statCell} title={`Best: ${triviaStats.best_streak} days · ${triviaStats.correct} of ${triviaStats.answered} right`}>
+              <span className={styles.statNumber}>🔥 {triviaStats.streak}</span>
+              <span className={styles.statLabel}>Trivia streak</span>
+            </div>
+          </>
+        )}
         <div className={styles.statDivider} />
         <div className={styles.statCell}>
           <span className={styles.statNumber}>{userPosts.length}</span>

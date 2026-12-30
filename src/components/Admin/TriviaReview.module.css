@@ -1,0 +1,8 @@
+.toggle { display: flex; align-items: center; gap: 8px; color: var(--color-text-primary); font-size: 0.9rem; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.prompt { margin: 4px 0 6px; color: var(--color-text-bright); font-weight: 600; }
+.choices { margin: 0 0 6px; padding-left: 1.2rem; color: var(--color-text-primary); font-size: 0.9rem; }
+.answer { color: var(--color-success); font-weight: 700; }
+.fieldset { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.choiceRow { display: flex; align-items: center; gap: 8px; }
+.choiceRow input:not([type="radio"]) { flex: 1; }

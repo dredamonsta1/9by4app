@@ -41,6 +41,7 @@ import { postTargetType } from "../Moderation/reportReasons";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import LyricAnnotationCard from "../Lyrics/LyricAnnotationCard";
 import BarPromptCard from "../Lyrics/BarPromptCard";
+import TriviaCard from "../Trivia/TriviaCard";
 import { annotationFromFeedPost } from "../../utils/lyricsApi";
 import AlbumDropPost from "../Feed/AlbumDropPost";
 import NewReleasesStrip from "../Feed/NewReleasesStrip";
@@ -1087,6 +1088,7 @@ const ArtistPanel = () => {
             )}
 
             <div className={styles.boxScroll}>
+              {feedFilter !== "video" && <TriviaCard isLoggedIn={isLoggedIn} />}
               {feedFilter !== "video" && <NewReleasesStrip releases={newReleases} />}
               {!isLoggedIn && feedFiltered.length === 0 ? (
                 <div className={styles.emptyState}>
