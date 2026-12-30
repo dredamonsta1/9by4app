@@ -9,6 +9,7 @@ import { useSignupStatus } from "../../hooks/useSignupStatus";
 import { readInvite, clearInvite, saveSuggestedArtist } from "../../utils/invite";
 import styles from "../../AuthLayout.module.css";
 import stanboxLogo from "../../assets/stanbox-logo.svg";
+import AppStoreBadge from "../AppStoreBadge/AppStoreBadge";
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
@@ -457,6 +458,8 @@ function Signup({ signupStatus }) {
           <p>
             Already have an account? <Link to="/login">Sign In</Link>
           </p>
+          <p>On iPhone? Get the app.</p>
+          <AppStoreBadge />
         </div>
       </div>
     </div>
