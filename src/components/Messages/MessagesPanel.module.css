@@ -35,7 +35,9 @@
 }
 
 .panelBody {
-  max-height: 500px;
+  /* Lives in the profile's left rail under Community, which is only as tall
+     as the screen: leave room so the message box stays on screen. */
+  max-height: clamp(280px, calc(100vh - 380px), 500px);
   overflow-y: auto;
 }
 
@@ -131,7 +133,7 @@
 .chatView {
   display: flex;
   flex-direction: column;
-  height: 500px;
+  height: clamp(280px, calc(100vh - 380px), 500px);
 }
 
 .chatHeader {

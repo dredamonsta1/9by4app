@@ -541,7 +541,16 @@ const ProfilePage = () => {
 
   return (
     <div className={community ? styles.withRail : undefined}>
-    {community && <aside className={styles.rail}>{community}</aside>}
+    {community && (
+      <aside className={styles.rail}>
+        {community}
+        {/* Direct and group messages, right under Community so they're in
+            reach from anywhere on the page (they used to be last). */}
+        <div className={styles.railMessages}>
+          <MessagesPanel />
+        </div>
+      </aside>
+    )}
     <div className={styles.profilePage}>
 
       {/* ── Section 1: Profile Header ── */}
@@ -1013,9 +1022,6 @@ const ProfilePage = () => {
           <DeleteAccount username={displayedUser?.username} />
         </section>
       )}
-
-      {/* ── Messages Panel (own profile only) ── */}
-      {isOwnProfile && <MessagesPanel />}
 
       {/* ── Modals ── */}
 

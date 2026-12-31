@@ -41,6 +41,10 @@
   padding: 1rem 1.1rem;
 }
 
+.railMessages {
+  margin-top: 1.25rem;
+}
+
 /* 300px is too narrow for name + Follow + Message on one line: the
    buttons drop under the name. */
 .railSection .userSearchResultItem,
