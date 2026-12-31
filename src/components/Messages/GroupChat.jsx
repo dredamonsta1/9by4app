@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { errorText, fetchGroupMessages, markGroupRead, sendGroupMessage } from "../../utils/groupsApi";
 import MessageInput from "./MessageInput";
+import SharePicker from "./SharePicker";
 import styles from "./MessagesPanel.module.css";
 
 export const CHAT_POLL_MS = 5000;
@@ -43,6 +44,8 @@ const GroupChat = ({ group, userId, onBack, onDetails, onRead }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [sendError, setSendError] = useState(null);
+  const [picking, setPicking] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const listRef = useRef(null);
   const lastId = messages.length ? messages[messages.length - 1].id : 0;
 
@@ -79,10 +82,14 @@ const GroupChat = ({ group, userId, onBack, onDetails, onRead }) => {
   useEffect(() => {
     if (!lastId) return;
     markGroupRead(group.id).then(onRead, () => {});
-    // Scroll the message box, not the page (scrollIntoView moved the whole profile).
-    const box = listRef.current;
-    if (box) box.scrollTop = box.scrollHeight;
   }, [group.id, lastId, onRead]);
+
+  // Scroll the message box (not the page: scrollIntoView moved the whole
+  // profile) to the newest message, including when the share picker closes.
+  useEffect(() => {
+    const box = listRef.current;
+    if (box && !picking) box.scrollTop = box.scrollHeight;
+  }, [lastId, picking]);
 
   const loadOlder = async () => {
     if (!messages.length) return;
@@ -95,14 +102,24 @@ const GroupChat = ({ group, userId, onBack, onDetails, onRead }) => {
     }
   };
 
-  const send = async (content) => {
+  const send = async (content, share) => {
     setSendError(null);
     try {
-      const m = await sendGroupMessage(group.id, content);
+      const m = await sendGroupMessage(group.id, content, share);
       setMessages((prev) => (prev.some((p) => p.id === m.id) ? prev : [...prev, m]));
+      return true;
     } catch (err) {
       setSendError(errorText(err, "Couldn't send. Try again."));
+      return false;
     }
+  };
+
+  // A card on its own; anything to say about it goes in a normal message.
+  const share = async ({ type, id }) => {
+    setSharing(true);
+    const ok = await send("", { type, id });
+    setSharing(false);
+    if (ok) setPicking(false);
   };
 
   return (
@@ -117,6 +134,9 @@ const GroupChat = ({ group, userId, onBack, onDetails, onRead }) => {
         </button>
       </div>
 
+      {picking ? (
+        <SharePicker onPick={share} onClose={() => setPicking(false)} sending={sharing} />
+      ) : (
       <div className={styles.chatMessages} ref={listRef}>
         {hasMore && (
           <button className={styles.loadOlderBtn} onClick={loadOlder}>
@@ -129,13 +149,26 @@ const GroupChat = ({ group, userId, onBack, onDetails, onRead }) => {
           <GroupMessage key={m.id} message={m} isOwn={m.sender_id === userId} />
         ))}
       </div>
+      )}
 
       {sendError && (
         <p className={styles.formError} role="alert">
           {sendError}
         </p>
       )}
-      <MessageInput onSend={send} />
+      <div className={styles.composeRow}>
+        <button
+          type="button"
+          className={styles.shareToggle}
+          onClick={() => setPicking((p) => !p)}
+          aria-label="Share music"
+          aria-pressed={picking}
+          title="Share an artist or album"
+        >
+          ♪
+        </button>
+        <MessageInput onSend={(text) => send(text)} />
+      </div>
     </div>
   );
 };

@@ -49,12 +49,19 @@ const wire = ({ groups = [group], following = [], followers = [] } = {}) => {
     if (url === "/groups/6") return Promise.resolve({ data: detail });
     if (url === `/users/${ME}/following`) return Promise.resolve({ data: following });
     if (url === `/users/${ME}/followers`) return Promise.resolve({ data: followers });
+    if (url === "/artists") return Promise.resolve({ data: { artists: [{ artist_id: 1, artist_name: "03 Greedo", image_url: null }] } });
+    if (url === "/artists/1") {
+      return Promise.resolve({ data: { artist: { artist_id: 1, albums: [{ album_id: 12, album_name: "Netflix & Deal", year: 2019 }] } } });
+    }
     return Promise.reject(new Error(`unexpected GET ${url}`));
   });
   axiosInstance.post.mockImplementation((url, body) => {
     if (url === "/groups/6/read") return Promise.resolve({ data: { unread_count: 0 } });
     if (url === "/groups/6/messages") {
-      return Promise.resolve({ data: { id: 9, kind: "text", content: body.content, sender_id: ME, sender_username: "fanone", created_at: new Date().toISOString() } });
+      const share = body.share_type === "album"
+        ? { title: "Netflix & Deal", subtitle: "03 Greedo", image_url: null, artist_id: 1 }
+        : body.share_type === "artist" ? { title: "03 Greedo", subtitle: null, image_url: null, artist_id: 1 } : null;
+      return Promise.resolve({ data: { id: 9, kind: "text", content: body.content, sender_id: ME, sender_username: "fanone", created_at: new Date().toISOString(), share } });
     }
     if (url === "/groups") return Promise.resolve({ data: { ...detail, id: 7, name: body.name } });
     return Promise.reject(new Error(`unexpected POST ${url}`));
@@ -120,6 +127,51 @@ describe("Messages panel groups", () => {
     await user.type(screen.getByPlaceholderText("Type a message..."), "pulling up{Enter}");
     expect(axiosInstance.post).toHaveBeenCalledWith("/groups/6/messages", { content: "pulling up" });
     expect(await screen.findByText("pulling up")).toBeInTheDocument();
+  });
+
+  it("shares an album: search an artist, pick the album, send it as a card", async () => {
+    wire();
+    const user = userEvent.setup();
+    renderPanel();
+    await openGroups(user);
+    await user.click(await screen.findByRole("button", { name: /Late night/ }));
+    await screen.findByText("who up?");
+    await user.click(screen.getByRole("button", { name: "Share music" }));
+    await user.type(screen.getByLabelText("Search artists to share"), "greedo");
+    await user.click(await screen.findByRole("button", { name: "03 Greedo" }));
+    expect(axiosInstance.get).toHaveBeenCalledWith("/artists", { params: { search: "greedo", limit: 8 } });
+    await user.click(await screen.findByRole("button", { name: /Netflix & Deal/ }));
+    expect(axiosInstance.post).toHaveBeenCalledWith("/groups/6/messages", { content: "", share_type: "album", share_id: 12 });
+    // The picker closes and the card is in the chat.
+    expect(await screen.findByRole("link", { name: /Netflix & Deal/ })).toHaveAttribute("href", "/artist/1");
+    expect(screen.queryByRole("dialog", { name: "Share music" })).not.toBeInTheDocument();
+  });
+
+  it("shares the artist itself", async () => {
+    wire();
+    const user = userEvent.setup();
+    renderPanel();
+    await openGroups(user);
+    await user.click(await screen.findByRole("button", { name: /Late night/ }));
+    await screen.findByText("who up?");
+    await user.click(screen.getByRole("button", { name: "Share music" }));
+    await user.type(screen.getByLabelText("Search artists to share"), "greedo");
+    await user.click(await screen.findByRole("button", { name: "03 Greedo" }));
+    await user.click(await screen.findByRole("button", { name: "Share 03 Greedo" }));
+    expect(axiosInstance.post).toHaveBeenCalledWith("/groups/6/messages", { content: "", share_type: "artist", share_id: 1 });
+  });
+
+  it("doesn't search on one letter", async () => {
+    wire();
+    const user = userEvent.setup();
+    renderPanel();
+    await openGroups(user);
+    await user.click(await screen.findByRole("button", { name: /Late night/ }));
+    await screen.findByText("who up?");
+    await user.click(screen.getByRole("button", { name: "Share music" }));
+    await user.type(screen.getByLabelText("Search artists to share"), "g");
+    await new Promise((r) => setTimeout(r, 400));
+    expect(axiosInstance.get).not.toHaveBeenCalledWith("/artists", expect.anything());
   });
 
   it("starts a group with a name and people you follow who follow you back", async () => {
