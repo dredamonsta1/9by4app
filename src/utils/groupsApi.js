@@ -33,8 +33,22 @@ export const setMuted = async (id, muted) => (await axiosInstance.patch(`/groups
 export const fetchGroupMessages = async (id, before) =>
   (await axiosInstance.get(`/groups/${id}/messages`, { params: before ? { before } : {} })).data;
 
-export const sendGroupMessage = async (id, content) =>
-  (await axiosInstance.post(`/groups/${id}/messages`, { content })).data;
+/** `share` is optional: { type: "album" | "artist", id } adds a card. */
+export const sendGroupMessage = async (id, content, share) =>
+  (
+    await axiosInstance.post(
+      `/groups/${id}/messages`,
+      share ? { content, share_type: share.type, share_id: share.id } : { content }
+    )
+  ).data;
+
+/** Artists matching a name, best match first (the navbar's search). */
+export const searchArtists = async (q) =>
+  (await axiosInstance.get("/artists", { params: { search: q, limit: 8 } })).data.artists;
+
+/** An artist's albums, newest first. */
+export const fetchArtistAlbums = async (artistId) =>
+  (await axiosInstance.get(`/artists/${artistId}`)).data.artist?.albums || [];
 
 export const markGroupRead = async (id) => (await axiosInstance.post(`/groups/${id}/read`)).data;
 
