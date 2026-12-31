@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../store/authSlice";
 import OnboardingNudge from "./OnboardingNudge";
+import NotificationBell from "../Notifications/NotificationBell";
 import { useNavigate, Link } from "react-router-dom";
 import {
   searchArtists,
@@ -231,6 +232,10 @@ const NavBar = () => {
 
       {/* Logout pinned to the far right of the navbar, outside the
           hamburger-toggled navContent so it's always visible on mobile too. */}
+      {/* The bell sits with Logout, outside the hamburger, so it shows on
+          mobile without opening the menu. */}
+      {user && <NotificationBell />}
+
       {user && (
         <button
           onClick={handleLogout}
