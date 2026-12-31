@@ -169,7 +169,9 @@
    doesn't dominate the bar. */
 .logoutPinned {
     flex-shrink: 0;
-    margin-left: auto;
+    /* The notification bell before it takes the auto margin (both only
+       render when signed in). */
+    margin-left: 0.5rem;
     padding: 0.5rem 1rem;
     font-size: 0.82rem;
 }
@@ -347,6 +349,13 @@
 }
 
 @media (max-width: 767px) {
+  /* Without wrapping, the search "row" was squeezed to ~46px between the
+     logo and the buttons; wrapping lets it take its own full-width line. */
+  .navBar {
+    flex-wrap: wrap;
+    padding: 0.85rem 1rem;
+  }
+
   .searchWrap {
     order: 3;
     width: 100%;
