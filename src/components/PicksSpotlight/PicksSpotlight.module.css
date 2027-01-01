@@ -8,10 +8,10 @@
   padding: 0.7rem 0.85rem;
   background: linear-gradient(
     135deg,
-    rgba(214, 255, 61, 0.1) 0%,
+    color-mix(in srgb, var(--color-contrast) 10%, transparent) 0%,
     rgba(20, 20, 20, 0.9) 55%
   );
-  border: 1px solid rgba(214, 255, 61, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-contrast) 28%, transparent);
   border-radius: 10px;
   text-decoration: none;
   color: inherit;
@@ -104,7 +104,7 @@
   width: 100%;
   height: 3px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-text-bright) 14%, transparent);
 }
 
 .pipOn {
@@ -115,3 +115,20 @@
   font-size: 0.65rem;
   color: #888;
 }
+
+/* Light mode (Story 68): one-off colours the token swap can't map.
+   Dark keeps the rules above untouched. */
+:global(:root[data-theme="light"]) .card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-contrast) 8%, transparent) 0%,
+    var(--color-bg-card) 55%
+  );
+}
+:global(:root[data-theme="light"]) .quarter,
+:global(:root[data-theme="light"]) .album,
+:global(:root[data-theme="light"]) .soon { color: var(--color-text-bright); }
+:global(:root[data-theme="light"]) .leading,
+:global(:root[data-theme="light"]) .artist,
+:global(:root[data-theme="light"]) .foot { color: var(--color-text-secondary); }
+:global(:root[data-theme="light"]) .art { background: var(--color-bg-input); }

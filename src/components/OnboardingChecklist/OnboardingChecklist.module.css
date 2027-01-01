@@ -133,3 +133,17 @@
     width: 2.25rem;
   }
 }
+
+/* Light mode (Story 68): one-off colours the token swap can't map.
+   Dark keeps the rules above untouched. */
+:global(:root[data-theme="light"]) .card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+  color: var(--color-text-primary);
+}
+:global(:root[data-theme="light"]) .skip,
+:global(:root[data-theme="light"]) .prompt { color: var(--color-text-secondary); }
+:global(:root[data-theme="light"]) .skip:hover { color: var(--color-text-bright); }
+:global(:root[data-theme="light"]) .dot { background: var(--color-border-default); border-color: var(--color-border-light); }
+:global(:root[data-theme="light"]) .dot:not(:last-child)::after { background: var(--color-border-default); }
+:global(:root[data-theme="light"]) .count { color: var(--color-text-soft); }

@@ -14,7 +14,7 @@
   cursor: pointer;
 }
 .menuBtn:hover,
-.menuBtn[aria-expanded="true"] { color: var(--color-text-bright); background: rgba(255, 255, 255, 0.06); }
+.menuBtn[aria-expanded="true"] { color: var(--color-text-bright); background: color-mix(in srgb, var(--color-text-bright) 6%, transparent); }
 
 .menu {
   position: absolute;
@@ -47,7 +47,7 @@
 .menuItem { color: var(--color-text-primary); }
 .menuItemDanger { color: var(--color-error); }
 .menuItem:hover,
-.menuItemDanger:hover { background: rgba(255, 255, 255, 0.06); }
+.menuItemDanger:hover { background: color-mix(in srgb, var(--color-text-bright) 6%, transparent); }
 
 /* ── Dialogs ── */
 .backdrop {

@@ -18,11 +18,11 @@
 .btn {
   background: transparent;
   color: #b3b3b3;
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: color-mix(in srgb, var(--color-text-bright) 25%, transparent);
 }
 .btn:hover:not(:disabled) {
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: color-mix(in srgb, var(--color-text-bright) 45%, transparent);
 }
 
 .follow {
@@ -81,3 +81,9 @@
 .disclosure a:hover {
   color: #fff;
 }
+
+/* Light mode (Story 68): one-off colours the token swap can't map.
+   Dark keeps the rules above untouched. */
+:global(:root[data-theme="light"]) .btn { color: var(--color-text-soft); }
+:global(:root[data-theme="light"]) .disclosure { color: var(--color-text-secondary); }
+:global(:root[data-theme="light"]) .disclosure a { color: var(--color-text-soft); }

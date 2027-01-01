@@ -5,7 +5,7 @@
   --card: clamp(120px, 15vw, 200px);
   position: relative;
   min-height: clamp(520px, 78vh, 820px);
-  background: radial-gradient(ellipse at 50% 70%, #142030 0%, var(--color-bg-base) 62%);
+  background: radial-gradient(ellipse at 50% 70%, var(--color-bg-card) 0%, var(--color-bg-base) 62%);
   border-radius: var(--radius-lg, 16px);
   overflow: hidden;
   outline: none;
@@ -150,7 +150,7 @@
   height: 44px;
   border-radius: 50%;
   border: 1px solid var(--color-border-default);
-  background: rgba(10, 20, 32, 0.7);
+  background: color-mix(in srgb, var(--color-bg-base) 70%, transparent);
   color: var(--color-text-bright);
   font-size: 1.1rem;
   cursor: pointer;
@@ -239,7 +239,7 @@
   margin-left: 8px;
   background: transparent;
   color: var(--color-text-bright);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-text-bright) 30%, transparent);
   border-radius: 999px;
   padding: 6px 14px;
   font: inherit;
@@ -256,7 +256,7 @@
 .addBtn:disabled {
   cursor: default;
   color: var(--color-text-secondary);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: color-mix(in srgb, var(--color-text-bright) 12%, transparent);
 }
 
 .gridBtn {
