@@ -146,3 +146,9 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .submitBtn {
+  color: var(--color-text-tertiary);
+}

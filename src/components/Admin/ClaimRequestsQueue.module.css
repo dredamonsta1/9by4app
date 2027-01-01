@@ -191,13 +191,13 @@
 }
 .proofLink:hover {
   color: var(--color-text-bright);
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--color-text-bright) 6%, transparent);
 }
 
 .note {
   margin: 0;
   padding: 0.5rem 0.7rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--color-text-bright) 3%, transparent);
   border-radius: 8px;
   color: var(--color-text-primary);
   font-size: 0.88rem;
@@ -265,4 +265,20 @@
     margin-left: 0;
     padding-left: 0;
   }
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .filterBtnActive {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .avatarFallback {
+  background: var(--color-bg-input);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .rejectBtn:hover:not(:disabled) {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .flash {
+  background: var(--color-bg-card);
 }

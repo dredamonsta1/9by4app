@@ -382,7 +382,7 @@
 .noSales {
   margin: 0 0 1rem;
   padding: 0.85rem 1rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--color-text-bright) 3%, transparent);
   border: 1px solid #262626;
   border-radius: 10px;
   color: #b3b3b3;
@@ -407,7 +407,7 @@
 }
 
 .error {
-  color: #ff6b6b;
+  color: var(--color-error);
   margin: 0;
 }
 
@@ -447,8 +447,9 @@
 .pendingBlock {
   margin: 1.5rem auto 0;
   padding: 1rem 1.25rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 12%, transparent);
   border-radius: 12px;
   text-align: left;
   max-width: 420px;
@@ -522,4 +523,153 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .page {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .subtitle {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .editWorldLink {
+  color: var(--color-text-soft);
+  border-bottom-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .editWorldLink:hover {
+  color: var(--color-text-bright);
+  border-bottom-color: var(--color-border-strong);
+}
+:global(:root[data-theme="light"]) .splitNote {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .splitMain {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .splitSub {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .statCard {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .statLabel {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .statOff {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .statLink {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .statLink:hover {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .listSection {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .filterGroup {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .pill {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .pill:hover {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .pillOn {
+  background: var(--color-bg-input);
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .exportBtn {
+  border-color: var(--color-border-light);
+  background: var(--color-bg-card);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .exportBtn:hover:not(:disabled) {
+  color: var(--color-text-bright);
+  border-color: var(--color-border-strong);
+}
+:global(:root[data-theme="light"]) .row {
+  border-bottom-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .rank {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .rank.top5 {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .rank.top10 {
+  background: var(--color-bg-input);
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .rank.top20 {
+  background: var(--color-bg-card-hover);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .rank.unranked {
+  background: var(--color-bg-card);
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .avatarFallback {
+  background: var(--color-bg-input);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .churnTag {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .emailBtn {
+  color: var(--color-text-soft);
+  border-bottom-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .emailBtn:hover {
+  color: var(--color-text-bright);
+  border-bottom-color: var(--color-border-strong);
+}
+:global(:root[data-theme="light"]) .mailLink {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .mailLink:hover {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .dash {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .spendSub {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .added {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .noSales {
+  border-color: var(--color-border-default);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .churnNote {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .muted {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .gate p {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .gateSub {
+  color: var(--color-text-secondary) !important;
+}
+:global(:root[data-theme="light"]) .gateBtn {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .pendingTitle {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .pendingArtist {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .pendingSub {
+  color: var(--color-text-secondary);
 }

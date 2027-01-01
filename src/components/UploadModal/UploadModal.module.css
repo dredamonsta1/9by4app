@@ -571,7 +571,7 @@
 .recorderProgressBar {
   flex: 1;
   height: 4px;
-  background: rgba(255,255,255,0.25);
+  background: color-mix(in srgb, var(--color-text-bright) 25%, transparent);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -681,4 +681,19 @@
 /* Bar breakdown takes the full row under the four 2×2 tiles. */
 .categoryTileWide {
   grid-column: 1 / -1;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .clearBtn {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .recorderLive {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .recorderVideo {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .recorderCountdown {
+  color: var(--color-text-bright);
 }

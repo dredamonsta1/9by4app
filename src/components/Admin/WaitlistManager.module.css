@@ -117,7 +117,7 @@
 }
 
 .expiryExpired {
-  color: #ff6b6b;
+  color: var(--color-error);
   font-weight: 600;
 }
 
@@ -125,4 +125,17 @@
 .expiryStale {
   color: #777;
   font-style: italic;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .reissueBtn {
+  border-color: var(--color-border-light);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .expiry {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .expiryStale {
+  color: var(--color-text-tertiary);
 }

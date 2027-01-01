@@ -14,7 +14,7 @@
   padding: 1.1rem 1.2rem;
   background: linear-gradient(
     100deg,
-    rgba(214, 255, 61, 0.09) 0%,
+    color-mix(in srgb, var(--color-contrast) 9%, transparent) 0%,
     rgba(20, 20, 20, 1) 62%
   );
   border-bottom: 1px solid #262626;
@@ -96,7 +96,7 @@
 
 /* Slots 2–5 still count toward communities, so they stay marked. */
 .core {
-  background: rgba(214, 255, 61, 0.035);
+  background: color-mix(in srgb, var(--color-contrast) 3.5%, transparent);
 }
 
 .rank {
@@ -161,4 +161,53 @@
   .tierSm {
     display: none;
   }
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .hero {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-contrast) 9%, transparent) 0%,
+    var(--color-bg-card) 62%
+  );
+  border-bottom-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .heroArt {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .heroName {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .tier {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .since {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .row {
+  border-bottom-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .rank {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .thumb {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .name {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .tierSm {
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .tenure {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .empty {
+  color: var(--color-text-tertiary);
 }

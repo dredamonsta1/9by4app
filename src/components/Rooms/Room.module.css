@@ -591,3 +591,12 @@
   vertical-align: -5px;
   margin: 0 1px;
 }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .videoTile {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .videoName {
+  color: var(--color-text-bright);
+}

@@ -99,9 +99,10 @@
 
 .suggestionChip {
   padding: 0.25rem 0.6rem;
-  border: 1px solid rgba(214, 255, 61, 0.35);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-contrast) 35%, transparent);
   border-radius: 999px;
-  background: rgba(214, 255, 61, 0.08);
+  background: color-mix(in srgb, var(--color-contrast) 8%, transparent);
   color: var(--color-contrast);
   font-size: 0.74rem;
   font-weight: 600;
@@ -110,11 +111,17 @@
 }
 
 .suggestionChip:hover:not(:disabled) {
-  background: rgba(214, 255, 61, 0.18);
+  background: color-mix(in srgb, var(--color-contrast) 18%, transparent);
   border-color: var(--color-contrast);
 }
 
 .suggestionChip:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .suggestionsLabel {
+  color: var(--color-text-secondary);
 }

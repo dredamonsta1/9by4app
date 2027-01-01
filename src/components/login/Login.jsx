@@ -174,7 +174,7 @@ function Login() {
                 style={{
                   background: "transparent",
                   border: "none",
-                  color: "#b3b3b3",
+                  color: "var(--color-neutral-soft)",
                   cursor: resendCooldown > 0 ? "default" : "pointer",
                   fontSize: "0.85rem",
                   padding: 0,
@@ -196,7 +196,7 @@ function Login() {
                 style={{
                   background: "transparent",
                   border: "none",
-                  color: "#888",
+                  color: "var(--color-neutral-muted)",
                   cursor: "pointer",
                   fontSize: "0.82rem",
                   padding: 0,

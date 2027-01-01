@@ -55,8 +55,9 @@
   grid-template-columns: 48px 1fr auto;
   gap: 0.65rem;
   padding: 0.5rem 0.65rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--color-text-bright) 3%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 8%, transparent);
   border-radius: 8px;
   align-items: center;
 }
@@ -92,7 +93,7 @@
 }
 .arrowBtn:hover:not(:disabled) {
   color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--color-text-bright) 6%, transparent);
 }
 .arrowBtn:disabled {
   opacity: 0.3;
@@ -108,8 +109,9 @@
 
 .input {
   padding: 0.4rem 0.65rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 14%, transparent);
   border-radius: 6px;
   color: #fff;
   font-size: 0.9rem;
@@ -131,7 +133,7 @@
   white-space: nowrap;
 }
 .audioSummary code {
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--color-text-bright) 6%, transparent);
   padding: 1px 5px;
   border-radius: 3px;
   font-size: 0.7rem;
@@ -146,7 +148,8 @@
 .uploadBtn {
   background: transparent;
   color: #b3b3b3;
-  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border: 1px dashed;
+  border-color: color-mix(in srgb, var(--color-text-bright) 25%, transparent);
   border-radius: 6px;
   padding: 0.35rem 0.7rem;
   font-size: 0.78rem;
@@ -156,7 +159,7 @@
 }
 .uploadBtn:hover:not(:disabled) {
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: color-mix(in srgb, var(--color-text-bright) 50%, transparent);
 }
 .uploadBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -199,8 +202,9 @@
 .addInput {
   flex: 1;
   padding: 0.45rem 0.75rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 14%, transparent);
   border-radius: 999px;
   color: #fff;
   font-size: 0.88rem;
@@ -241,8 +245,9 @@
 /* Lyrics (Story 50): the editor spans the whole track row. */
 .lyricsBtn {
   background: transparent;
-  color: var(--color-text-primary, #e0e6ed);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--color-text-primary);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 15%, transparent);
   border-radius: 6px;
   padding: 0.3rem 0.6rem;
   font-size: 0.8rem;
@@ -253,7 +258,7 @@
 .lyricsBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .lyricsOn {
-  border-color: var(--color-accent, #0077b6);
+  border-color: var(--color-accent);
 }
 
 .lyricsEditor {
@@ -262,22 +267,23 @@
   flex-direction: column;
   gap: 0.5rem;
   padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-bright) 8%, transparent);
 }
 
 .lyricsLabel {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
 }
 
 .lyricsInput {
   width: 100%;
   box-sizing: border-box;
   padding: 0.55rem 0.65rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 12%, transparent);
   border-radius: 6px;
-  background: var(--color-bg-input, #080f1a);
+  background: var(--color-bg-input);
   color: #fff;
   font: inherit;
   line-height: 1.5;
@@ -289,17 +295,17 @@
   gap: 0.5rem;
   align-items: flex-start;
   font-size: 0.85rem;
-  color: var(--color-text-primary, #e0e6ed);
+  color: var(--color-text-primary);
 }
 
 .lyricsHint {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
 }
 
 .lyricsHint a {
-  color: var(--color-accent-light, #00b4d8);
+  color: var(--color-accent-light);
 }
 
 .lyricsActions {
@@ -319,3 +325,33 @@
 }
 
 .removeLyricsBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .headingCount {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .muted {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .arrowBtn {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .audioSummary {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .uploadBtn {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .uploadBtn:hover:not(:disabled) {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .saveBtn {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .addInput::placeholder {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .lyricsInput {
+  color: var(--color-text-bright);
+}

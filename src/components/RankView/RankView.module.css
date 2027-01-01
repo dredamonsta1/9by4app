@@ -28,7 +28,7 @@
 }
 
 .row:hover {
-  background: var(--color-bg-card, rgba(255,255,255,0.04));
+  background: var(--color-bg-card, color-mix(in srgb, var(--color-text-bright) 4%, transparent));
 }
 
 .tdRank {

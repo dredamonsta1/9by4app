@@ -41,3 +41,9 @@
     gap: 0.25rem;
   }
 }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .statRow {
+  color: var(--color-text-muted, var(--color-text-secondary));
+}

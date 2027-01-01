@@ -107,12 +107,12 @@
 
 .stat-card.approved {
     background-color: var(--color-success-subtle);
-    border-color: rgba(0, 230, 118, 0.3);
+    border-color: color-mix(in srgb, var(--color-success) 30%, transparent);
 }
 
 .stat-card.rejected {
     background-color: var(--color-error-subtle);
-    border-color: rgba(255, 107, 107, 0.3);
+    border-color: color-mix(in srgb, var(--color-error) 30%, transparent);
 }
 
 .stat-number {

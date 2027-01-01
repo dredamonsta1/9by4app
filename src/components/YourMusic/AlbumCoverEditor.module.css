@@ -28,14 +28,15 @@
 .action {
   background: transparent;
   color: #b3b3b3;
-  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border: 1px dashed;
+  border-color: color-mix(in srgb, var(--color-text-bright) 30%, transparent);
   border-radius: 8px;
   padding: 0.35rem 0.7rem;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
-.action:hover:not(:disabled) { color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.action:hover:not(:disabled) { color: #fff; border-color: color-mix(in srgb, var(--color-text-bright) 50%, transparent); }
 .action:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .linkAction {
@@ -58,8 +59,9 @@
 
 .linkInput {
   padding: 0.35rem 0.5rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 12%, transparent);
   border-radius: 8px;
   color: #fff;
   font-size: 0.8rem;
@@ -67,7 +69,7 @@
   width: 100%;
   box-sizing: border-box;
 }
-.linkInput:focus { outline: none; border-color: rgba(255, 255, 255, 0.35); }
+.linkInput:focus { outline: none; border-color: color-mix(in srgb, var(--color-text-bright) 35%, transparent); }
 
 .hint {
   font-size: 0.68rem;
@@ -78,4 +80,25 @@
 @media (max-width: 600px) {
   .editor { width: 96px; }
   .cover { width: 96px; height: 96px; }
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .cover {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .action {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .action:hover:not(:disabled) {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .linkAction {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .linkAction:hover:not(:disabled) {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .hint {
+  color: var(--color-text-secondary);
 }
