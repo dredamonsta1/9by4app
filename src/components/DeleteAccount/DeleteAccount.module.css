@@ -16,8 +16,8 @@
 }
 
 .openBtn:hover {
-  border-color: #ff6b6b;
-  color: #ff6b6b;
+  border-color: var(--color-error);
+  color: var(--color-error);
 }
 
 .panel {
@@ -31,7 +31,7 @@
   margin: 0 0 0.8rem;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #ff6b6b;
+  color: var(--color-error);
 }
 
 .body {
@@ -64,8 +64,9 @@
   width: 100%;
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.9rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 14%, transparent);
   border-radius: 8px;
   color: #fff;
   font-size: 0.88rem;
@@ -73,7 +74,7 @@
 
 .input:focus {
   outline: none;
-  border-color: #ff6b6b;
+  border-color: var(--color-error);
 }
 
 .actions {
@@ -86,7 +87,7 @@
   padding: 0.55rem 1.2rem;
   border: none;
   border-radius: 8px;
-  background: #ff6b6b;
+  background: var(--color-error);
   color: #1a0a0a;
   font-size: 0.87rem;
   font-weight: 700;
@@ -109,4 +110,22 @@
 
 .linkBtn:hover {
   color: #fff;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .panel {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .list {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .warning strong {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .linkBtn {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .linkBtn:hover {
+  color: var(--color-text-bright);
 }

@@ -108,3 +108,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .title {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .note {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .loading {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .image {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .name {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .genre {
+  color: var(--color-text-secondary);
+}
