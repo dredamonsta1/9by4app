@@ -269,6 +269,108 @@ code {
     monospace;
 }
 
+/* ============================================
+   LIGHT MODE (Story 68): raspberry + deep teal
+   Same token names, light values. Set by utils/theme.js on
+   <html data-theme="light">. Chartreuse can't be read on white, so the
+   contrast colour becomes raspberry (with white text on it) and the accent
+   becomes deep teal (links, rank numbers, selected filters).
+   ============================================ */
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg-base:          #F6F7F9;
+  --color-bg-surface:       #FFFFFF;
+  --color-bg-card:          #FFFFFF;
+  --color-bg-card-hover:    #F0F3F7;
+  --color-bg-card-elevated: #FFFFFF;
+  --color-bg-input:         #EEF1F5;
+  --color-bg-overlay:       rgba(20, 32, 46, 0.55);
+
+  --color-text-primary:     #14202E;
+  --color-text-secondary:   #5B6B7C;
+  --color-text-bright:      #0A1420;
+  --color-text-disabled:    #9AA7B4;
+  --color-text-inverse:     #FFFFFF;
+
+  --color-accent:           #0E5E5E;
+  --color-accent-hover:     #0B4C4C;
+  --color-accent-active:    #093E3E;
+  --color-accent-light:     #137878;
+  --color-accent-subtle:    rgba(14, 94, 94, 0.10);
+  --color-accent-glow:      rgba(14, 94, 94, 0.25);
+  --color-accent-gradient:  linear-gradient(135deg, #0E5E5E, #137878);
+
+  --color-contrast:         #D6246E;
+  --color-contrast-hover:   #B81D5D;
+  --color-contrast-subtle:  rgba(214, 36, 110, 0.10);
+  --color-contrast-glow:    rgba(214, 36, 110, 0.28);
+  --color-contrast-ink:     #FFFFFF;
+
+  --color-violet:           #5B3FD9;
+  --color-violet-hover:     #4A30C0;
+  --color-violet-subtle:    rgba(91, 63, 217, 0.10);
+  --color-amber:            #A86400;
+  --color-amber-hover:      #8C5300;
+  --color-amber-subtle:     rgba(168, 100, 0, 0.10);
+  --color-teal:             #0F7E65;
+  --color-teal-hover:       #0C6753;
+  --color-teal-subtle:      rgba(15, 126, 101, 0.10);
+
+  --color-success:          #0F7E45;
+  --color-success-subtle:   rgba(15, 126, 69, 0.10);
+  --color-error:            #C62828;
+  --color-error-subtle:     rgba(198, 40, 40, 0.08);
+  --color-warning:          #A86400;
+  --color-warning-subtle:   rgba(168, 100, 0, 0.10);
+  --color-info:             #137878;
+  --color-info-subtle:      rgba(19, 120, 120, 0.10);
+
+  --color-border-default:   #E2E6EC;
+  --color-border-light:     #D5DBE3;
+  --color-border-strong:    #C3CCD6;
+  --color-border-focus:     #0E5E5E;
+  --color-border-error:     #C62828;
+
+  --color-hot:              #D93636;
+  --color-hot-hover:        #B82C2C;
+  --color-hot-subtle:       rgba(217, 54, 54, 0.08);
+  --color-hot-glow:         rgba(217, 54, 54, 0.22);
+
+  --color-rank-1st:         #A87900;
+  --color-rank-1st-subtle:  rgba(168, 121, 0, 0.12);
+  --color-rank-2nd:         #6E7781;
+  --color-rank-2nd-subtle:  rgba(110, 119, 129, 0.12);
+  --color-rank-3rd:         #9A5A22;
+  --color-rank-3rd-subtle:  rgba(154, 90, 34, 0.12);
+  --color-rank-neutral:     #5B6B7C;
+  --color-rank-neutral-subtle: rgba(91, 107, 124, 0.10);
+
+  --color-spotify:          #168A3E;
+  --color-spotify-subtle:   rgba(22, 138, 62, 0.10);
+  --color-musicbrainz:      #B8501C;
+  --color-musicbrainz-subtle: rgba(184, 80, 28, 0.10);
+
+  --shadow-sm:    0 1px 3px rgba(20, 32, 46, 0.08);
+  --shadow-md:    0 2px 8px rgba(20, 32, 46, 0.10);
+  --shadow-lg:    0 4px 16px rgba(20, 32, 46, 0.12);
+  --shadow-glow:  0 0 12px rgba(14, 94, 94, 0.25);
+  --shadow-inset:       inset 0 1px 3px rgba(20, 32, 46, 0.08);
+  --shadow-inset-focus: inset 0 1px 3px rgba(20, 32, 46, 0.08), 0 0 0 2px var(--color-accent-glow);
+  --shadow-sharp:       0 1px 2px rgba(20, 32, 46, 0.15);
+
+  --texture-noise-opacity: 0.012;
+}
+
+:root[data-theme="light"] ::selection {
+  background: var(--color-accent-subtle);
+  color: var(--color-text-bright);
+}
+
 /* Subtle noise texture overlay */
 body::after {
   content: "";
