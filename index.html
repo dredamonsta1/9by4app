@@ -6,6 +6,20 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0A1420" />
+    <!-- Light / dark mode (Story 68): same rules as src/utils/theme.js, run
+         before the first paint so a light page never flashes dark. Off unless
+         VITE_LIGHT_MODE is "true". -->
+    <script>
+      (function () {
+        if ("%VITE_LIGHT_MODE%" !== "true") return;
+        var choice = null;
+        try { choice = localStorage.getItem("stanbox_theme"); } catch (e) {}
+        var light = choice === "light" ||
+          (choice !== "dark" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+        if (light) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#F6F7F9");
+      })();
+    </script>
     <!-- Smart App Banner: Safari on iPhone offers the StanBox app (US App Store). -->
     <meta name="apple-itunes-app" content="app-id=6834952876" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
