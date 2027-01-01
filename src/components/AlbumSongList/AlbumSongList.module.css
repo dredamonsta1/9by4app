@@ -104,7 +104,7 @@
   border: none;
   border-radius: 6px;
   padding: 0.2rem 0.35rem;
-  color: #e0e6ed;
+  color: var(--color-text-primary);
   font: inherit;
   font-size: 0.76rem;
   text-align: left;
@@ -113,7 +113,7 @@
 
 .song:hover,
 .song:focus-visible {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--color-text-bright) 5%, transparent);
 }
 
 .num {

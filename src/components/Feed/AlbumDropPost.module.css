@@ -37,7 +37,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 0.1rem 0.4rem;
-  border: 1px solid var(--color-accent, #0077b6);
+  border: 1px solid var(--color-accent);
   border-radius: 999px;
   color: #7cc8f0;
 }
@@ -64,7 +64,7 @@
   object-fit: cover;
   border-radius: 6px;
   display: block;
-  background: #0a1420;
+  background: var(--color-bg-base);
 }
 
 .meta {
@@ -100,7 +100,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0.35rem 0.75rem;
-  border: 1px solid #1e3450;
+  border: 1px solid var(--color-border-default);
   border-radius: 6px;
   font-size: 0.85rem;
   font-weight: 600;
@@ -109,7 +109,7 @@
 }
 
 .viewLink:hover {
-  border-color: var(--color-accent, #0077b6);
+  border-color: var(--color-accent);
 }
 
 @media (max-width: 480px) {
@@ -118,3 +118,10 @@
     height: 96px;
   }
 }
+
+/* Light mode (Story 68): one-off colours the token swap can't map.
+   Dark keeps the rules above untouched. */
+:global(:root[data-theme="light"]) .artist,
+:global(:root[data-theme="light"]) .title,
+:global(:root[data-theme="light"]) .viewLink { color: var(--color-text-bright); }
+:global(:root[data-theme="light"]) .fanChip { color: var(--color-accent-light); }

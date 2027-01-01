@@ -173,7 +173,7 @@
 
 .certBadge {
   font-size: 0.65rem !important;
-  background: var(--color-rank-1st-subtle, rgba(255,215,0,0.1));
+  background: var(--color-rank-1st-subtle, color-mix(in srgb, var(--color-rank-1st) 10%, transparent));
   color: var(--color-rank-1st, gold) !important;
   padding: 1px 5px;
   border-radius: 999px;

@@ -6,9 +6,9 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.3rem 0.7rem;
-  border: 1px solid rgba(214, 255, 61, 0.35);
+  border: 1px solid color-mix(in srgb, var(--color-contrast) 35%, transparent);
   border-radius: 999px;
-  background: rgba(214, 255, 61, 0.08);
+  background: color-mix(in srgb, var(--color-contrast) 8%, transparent);
   color: var(--color-contrast);
   font-size: 0.75rem;
   font-weight: 700;
@@ -19,7 +19,7 @@
 }
 
 .nudge:hover {
-  background: rgba(214, 255, 61, 0.16);
+  background: color-mix(in srgb, var(--color-contrast) 16%, transparent);
   border-color: var(--color-contrast);
 }
 
@@ -33,7 +33,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(214, 255, 61, 0.28);
+  background: color-mix(in srgb, var(--color-contrast) 28%, transparent);
 }
 
 .dotOn {

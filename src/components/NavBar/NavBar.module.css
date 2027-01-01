@@ -74,7 +74,7 @@
 }
 
 /* Color the "Box" half with the accent so the wordmark has a
-   spec-of-brand hook without an icon. Uses ::first-letter pattern
+   spec-of-brand hook without an icon. Uses::first-letter pattern
    via the inner span approach if needed; for now relying on the
    single-span monochrome look since matching the favicon "SB"
    monogram is the brand cue. */
@@ -266,7 +266,7 @@
 
 .searchInput {
   width: 100%;
-  background: rgba(20, 32, 48, 0.7);
+  background: color-mix(in srgb, var(--color-bg-card) 70%, transparent);
   border: 1px solid var(--color-border-default);
   color: var(--color-text-primary);
   padding: 0.55rem 0.9rem;
@@ -282,7 +282,7 @@
 
 .searchInput:focus {
   border-color: var(--color-accent-light);
-  background: rgba(20, 32, 48, 0.95);
+  background: color-mix(in srgb, var(--color-bg-card) 95%, transparent);
 }
 
 .searchResults {
@@ -318,11 +318,11 @@
   text-align: left;
   font-size: 0.92rem;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-bright) 4%, transparent);
 }
 
 .searchResult:hover {
-  background: rgba(0, 180, 216, 0.08);
+  background: color-mix(in srgb, var(--color-accent-light) 8%, transparent);
 }
 
 .searchResult:last-child {

@@ -67,8 +67,8 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-contrast-ink, #0a1420);
-  background: var(--color-contrast, #d6ff3d);
+  color: var(--color-contrast-ink, var(--color-bg-base));
+  background: var(--color-contrast);
   border-radius: 4px;
   padding: 1px 4px;
   line-height: 1.3;

@@ -3,7 +3,7 @@
 .strip {
   margin: 0 0 0.75rem;
   padding: 0 0 0.6rem;
-  border-bottom: 1px solid #1e3450;
+  border-bottom: 1px solid var(--color-border-default);
 }
 
 .title {
@@ -12,7 +12,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
 }
 
 .lane {
@@ -24,7 +24,7 @@
   list-style: none;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-accent, #0077b6) transparent;
+  scrollbar-color: var(--color-accent) transparent;
 }
 
 .tile {
@@ -47,7 +47,7 @@
   object-fit: cover;
   border-radius: 6px;
   display: block;
-  background: #0a1420;
+  background: var(--color-bg-base);
 }
 
 /* Cyan, not chartreuse: chartreuse is reserved for CTAs, rank #1 and "New". */
@@ -61,7 +61,7 @@
   letter-spacing: 0.04em;
   padding: 0.1rem 0.35rem;
   border-radius: 999px;
-  background: var(--color-accent, #0077b6);
+  background: var(--color-accent);
   color: #fff;
 }
 
@@ -76,7 +76,7 @@
 
 .artist {
   font-size: 0.75rem;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
@@ -92,5 +92,9 @@
   align-items: center;
   gap: 0.3rem;
   font-size: 0.7rem;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
 }
+
+/* Light mode (Story 68): one-off colours the token swap can't map.
+   Dark keeps the rules above untouched. */
+:global(:root[data-theme="light"]) .name { color: var(--color-text-bright); }

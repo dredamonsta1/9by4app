@@ -12,6 +12,7 @@
   --color-bg-card-hover:    #1A2C42;
   --color-bg-card-elevated: #1E3450;
   --color-bg-input:         #080F1A;
+  --color-bg-deep:          #04111E;
   --color-bg-overlay:       rgba(0, 0, 0, 0.82);
 
   /* COLORS: TEXT */
@@ -20,12 +21,15 @@
   --color-text-bright:      #FFFFFF;
   --color-text-disabled:    #556677;
   --color-text-inverse:     #0B1622;
+  --color-text-soft:        #B3C2D3;
+  --color-text-tertiary:    #607589;
 
   /* COLORS: PRIMARY ACCENT (Blue) */
   --color-accent:           #0077B6;
   --color-accent-hover:     #005F92;
   --color-accent-active:    #004D77;
   --color-accent-light:     #00B4D8;
+  --color-accent-light-hover: #34C3E0;
   --color-accent-subtle:    rgba(0, 119, 182, 0.15);
   --color-accent-glow:      rgba(0, 119, 182, 0.3);
   --color-accent-gradient:  linear-gradient(135deg, #0077B6, #00B4D8);
@@ -289,6 +293,7 @@ code {
   --color-bg-card-hover:    #F0F3F7;
   --color-bg-card-elevated: #FFFFFF;
   --color-bg-input:         #EEF1F5;
+  --color-bg-deep:          #E9EDF2;
   --color-bg-overlay:       rgba(20, 32, 46, 0.55);
 
   --color-text-primary:     #14202E;
@@ -296,11 +301,14 @@ code {
   --color-text-bright:      #0A1420;
   --color-text-disabled:    #9AA7B4;
   --color-text-inverse:     #FFFFFF;
+  --color-text-soft:        #3A4A5C;
+  --color-text-tertiary:    #6B7A8A;
 
   --color-accent:           #0E5E5E;
   --color-accent-hover:     #0B4C4C;
   --color-accent-active:    #093E3E;
   --color-accent-light:     #137878;
+  --color-accent-light-hover: #0F6A6A;
   --color-accent-subtle:    rgba(14, 94, 94, 0.10);
   --color-accent-glow:      rgba(14, 94, 94, 0.25);
   --color-accent-gradient:  linear-gradient(135deg, #0E5E5E, #137878);

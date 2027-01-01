@@ -50,12 +50,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-bright) 4%, transparent);
   transition: background 0.25s ease;
 }
 
 .rowOn {
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
 }
 
 .rowLink {
@@ -74,7 +74,7 @@
 
 /* Studio Seven's trick: when one row is in focus, the rest recede. */
 .listDimmed .row .rowLink {
-  color: rgba(224, 230, 237, 0.32);
+  color: color-mix(in srgb, var(--color-text-primary) 32%, transparent);
 }
 
 .rowOn .rowLink {
@@ -124,7 +124,7 @@
   overscroll-behavior: contain;
   padding-right: 6px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-text-bright) 20%, transparent) transparent;
 }
 
 .divider {
@@ -132,7 +132,7 @@
   align-items: baseline;
   gap: 12px;
   padding: 22px 8px 10px calc(2.5rem + 20px);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-bright) 18%, transparent);
   margin-top: 8px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -219,7 +219,8 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 18%, transparent);
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
@@ -238,3 +239,8 @@
   color: var(--color-contrast);
   border-color: transparent;
 }
+
+/* Light mode (Story 68): one-off colours the token swap can't map.
+   Dark keeps the rules above untouched. */
+:global(:root[data-theme="light"]) .divider { color: var(--color-text-soft); }
+:global(:root[data-theme="light"]) .dividerNote { color: var(--color-text-secondary); }

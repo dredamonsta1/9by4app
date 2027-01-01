@@ -5,8 +5,8 @@
   gap: 0.55rem;
   margin: 0.5rem 0 0.75rem;
   padding: 0.75rem 0.85rem;
-  background: var(--color-bg-card, #142030);
-  border: 1px solid #1e3450;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-default);
   border-radius: 10px;
 }
 
@@ -28,13 +28,13 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-accent-light, #00b4d8);
+  color: var(--color-accent-light);
 }
 
 .streak {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--color-contrast, #d6ff3d);
+  color: var(--color-contrast);
 }
 
 .prompt {
@@ -61,10 +61,10 @@
 
 .choice {
   padding: 0.55rem 0.6rem;
-  border: 1px solid #1e3450;
+  border: 1px solid var(--color-border-default);
   border-radius: 8px;
-  background: rgba(10, 20, 32, 0.6);
-  color: var(--color-text-primary, #e0e6ed);
+  background: color-mix(in srgb, var(--color-bg-base) 60%, transparent);
+  color: var(--color-text-primary);
   font: inherit;
   font-size: 0.9rem;
   text-align: left;
@@ -73,7 +73,7 @@
 }
 
 .choice:hover:not(:disabled) {
-  border-color: var(--color-accent, #0077b6);
+  border-color: var(--color-accent);
 }
 
 .choice:disabled {
@@ -84,7 +84,7 @@
 .hint {
   margin: 0;
   font-size: 0.72rem;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
 }
 
 .error {
@@ -95,7 +95,7 @@
 
 .right {
   font-weight: 700;
-  color: var(--color-contrast, #d6ff3d);
+  color: var(--color-contrast);
 }
 
 .wrong {
@@ -107,20 +107,20 @@
 .signup {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--color-accent-light, #00b4d8);
+  color: var(--color-accent-light);
 }
 
 .explanation {
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.4;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
   overflow-wrap: anywhere;
 }
 
 .details summary {
   font-size: 0.78rem;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 
@@ -139,7 +139,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8rem;
-  color: var(--color-text-primary, #e0e6ed);
+  color: var(--color-text-primary);
 }
 
 .barLabel {
@@ -151,21 +151,27 @@
 .barTrack {
   height: 6px;
   border-radius: 3px;
-  background: #1e3450;
+  background: var(--color-bg-card-elevated);
   overflow: hidden;
 }
 
 .barFill {
   display: block;
   height: 100%;
-  background: var(--color-accent, #0077b6);
+  background: var(--color-accent);
 }
 
 .barRight .barFill {
-  background: var(--color-contrast, #d6ff3d);
+  background: var(--color-contrast);
 }
 
 .barPct {
   text-align: right;
-  color: var(--color-text-secondary, #8899aa);
+  color: var(--color-text-secondary);
 }
+
+/* Light mode (Story 68): one-off colours the token swap can't map.
+   Dark keeps the rules above untouched. */
+:global(:root[data-theme="light"]) .prompt { color: var(--color-text-bright); }
+:global(:root[data-theme="light"]) .error,
+:global(:root[data-theme="light"]) .wrong { color: var(--color-error); }
