@@ -96,7 +96,7 @@
 .pillActive {
   border-color: var(--color-accent);
   color: var(--color-text-bright);
-  background: rgba(0, 119, 182, 0.18);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
 .grid {
@@ -153,7 +153,8 @@
   font-weight: 700;
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 28%, transparent);
   color: var(--color-text-secondary);
 }
 
@@ -227,4 +228,13 @@
   .grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .player {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .caption {
+  color: var(--color-text-soft);
 }

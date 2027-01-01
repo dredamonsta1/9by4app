@@ -12,7 +12,7 @@
 .header {
   margin-bottom: 3rem;
   padding-bottom: 2rem;
-  border-bottom: 1px solid var(--color-border, rgba(255, 255, 255, 0.08));
+  border-bottom: 1px solid var(--color-border, color-mix(in srgb, var(--color-text-bright) 8%, transparent));
 }
 
 .title {

@@ -162,5 +162,5 @@
   object-fit: cover;
   border-radius: var(--radius-sm);
   margin-bottom: 0.5rem;
-  background: #0a1420;
+  background: var(--color-bg-base);
 }

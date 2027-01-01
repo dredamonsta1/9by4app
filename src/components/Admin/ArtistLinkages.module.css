@@ -190,7 +190,7 @@
   cursor: pointer;
 }
 
-.dropdown button:hover { background: rgba(255, 255, 255, 0.06); }
+.dropdown button:hover { background: color-mix(in srgb, var(--color-text-bright) 6%, transparent); }
 
 .linkBtn {
   align-self: flex-start;
@@ -222,3 +222,22 @@
 }
 
 .muted { color: var(--color-text-secondary); font-size: 0.85rem; margin: 0; }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .tabActive {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .avatarFallback {
+  background: var(--color-bg-input);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .unlinkBtn:hover:not(:disabled) {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .linkBtn {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .flash {
+  background: var(--color-bg-card);
+}

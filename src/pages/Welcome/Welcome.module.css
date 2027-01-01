@@ -48,7 +48,7 @@
   width: 34px;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-text-bright) 14%, transparent);
 }
 
 .pipOn {
@@ -71,8 +71,9 @@
 .searchInput {
   flex: 1;
   padding: 0.6rem 0.9rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-text-bright) 5%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 14%, transparent);
   border-radius: 8px;
   color: #fff;
   font-size: 0.9rem;
@@ -85,7 +86,8 @@
 
 .searchBtn {
   padding: 0.6rem 1.1rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 14%, transparent);
   border-radius: 8px;
   background: transparent;
   color: #ddd;
@@ -127,7 +129,7 @@
 .genrePillOn {
   background: var(--color-contrast);
   border-color: var(--color-contrast);
-  color: #0a1420;
+  color: var(--color-bg-base);
 }
 
 .grid {
@@ -159,7 +161,7 @@
 
 .cardAdded {
   border-color: var(--color-contrast);
-  background: rgba(214, 255, 61, 0.07);
+  background: color-mix(in srgb, var(--color-contrast) 7%, transparent);
 }
 
 .art {
@@ -189,7 +191,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(10, 20, 32, 0.85);
+  background: color-mix(in srgb, var(--color-bg-base) 85%, transparent);
   color: var(--color-contrast);
   font-size: 0.9rem;
   font-weight: 700;
@@ -204,7 +206,7 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  background: linear-gradient(to top, #0a1420 70%, transparent);
+  background: linear-gradient(to top, var(--color-bg-base) 70%, transparent);
 }
 
 .primaryBtn {
@@ -212,7 +214,7 @@
   border: none;
   border-radius: 999px;
   background: var(--color-contrast);
-  color: #0a1420;
+  color: var(--color-bg-base);
   font-size: 0.95rem;
   font-weight: 800;
   cursor: pointer;
@@ -248,7 +250,7 @@
 .error {
   margin: 0 0 1.2rem;
   font-size: 0.88rem;
-  color: #ff6b6b;
+  color: var(--color-error);
 }
 
 /* The reveal gets the page to itself — it's the payoff, and anything else
@@ -322,4 +324,53 @@
   font-size: 0.85rem;
   cursor: pointer;
   text-decoration: underline;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .page {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .sub {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .sub strong {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .progressText {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .searchBtn {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .genrePill {
+  border-color: var(--color-border-light);
+  background: var(--color-bg-card);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .genrePill:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .card:hover {
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .art {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .name {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .skipBtn {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .skipBtn:hover {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .revealBody {
+  color: var(--color-text-soft);
 }

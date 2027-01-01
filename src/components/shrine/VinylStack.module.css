@@ -48,7 +48,7 @@
 
 /* First five — the slots that count toward community membership. */
 .core {
-  border-color: rgba(214, 255, 61, 0.35);
+  border-color: color-mix(in srgb, var(--color-contrast) 35%, transparent);
   background: linear-gradient(135deg, #313528 0%, #1b1b1b 60%);
 }
 
@@ -99,4 +99,33 @@
   margin: 0;
   color: #7a7a7a;
   font-size: 0.9rem;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .crate {
+  background: linear-gradient(180deg, var(--color-bg-card) 0%, var(--color-bg-card) 100%);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .sleeve {
+  background: linear-gradient(135deg, var(--color-bg-input) 0%, var(--color-bg-card) 60%);
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .core {
+  background: linear-gradient(135deg, var(--color-bg-input) 0%, var(--color-bg-card) 60%);
+}
+:global(:root[data-theme="light"]) .rank {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .name {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .meta {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .disc {
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .empty {
+  color: var(--color-text-tertiary);
 }

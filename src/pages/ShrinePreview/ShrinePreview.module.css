@@ -96,8 +96,9 @@
 .warn {
   margin: 0.9rem 0 0;
   padding: 0.6rem 0.85rem;
-  background: rgba(214, 255, 61, 0.06);
-  border: 1px solid rgba(214, 255, 61, 0.25);
+  background: color-mix(in srgb, var(--color-contrast) 6%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-contrast) 25%, transparent);
   border-radius: 8px;
   font-size: 0.82rem;
   color: #c3d97a;
@@ -144,4 +145,45 @@
   line-height: 1.5;
   color: #8a8a8a;
   max-width: 52rem;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .page {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .sub {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .group {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .pill {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .pill:hover {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .on {
+  background: var(--color-bg-input);
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .select {
+  background: var(--color-bg-card);
+  color: var(--color-text-bright);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .back {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .back:hover {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .blockNum {
+  background: var(--color-bg-card-hover);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .note {
+  color: var(--color-text-secondary);
 }

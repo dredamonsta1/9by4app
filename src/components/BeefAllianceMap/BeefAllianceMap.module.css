@@ -152,3 +152,9 @@
   color: var(--color-text-secondary);
   padding: 0.5rem 0;
 }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .pill_neutral {
+  color: var(--color-text-secondary);
+}

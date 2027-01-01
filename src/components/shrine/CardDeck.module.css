@@ -38,7 +38,7 @@
 }
 
 .core {
-  border-color: rgba(214, 255, 61, 0.4);
+  border-color: color-mix(in srgb, var(--color-contrast) 40%, transparent);
 }
 
 .rank {
@@ -113,4 +113,36 @@
   margin: 0;
   color: #7a7a7a;
   font-size: 0.9rem;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .table {
+  background: radial-gradient(circle at 50% 30%, var(--color-bg-card-hover) 0%, var(--color-bg-card) 70%);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .rank {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .art {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .name {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .tier {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .tenure {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .hint {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .empty {
+  color: var(--color-text-tertiary);
 }

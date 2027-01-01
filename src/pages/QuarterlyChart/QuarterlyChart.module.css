@@ -37,7 +37,7 @@
   margin: 0.9rem 0 0;
   padding: 0.5rem 0.75rem;
   border-left: 2px solid var(--color-contrast);
-  background: rgba(214, 255, 61, 0.06);
+  background: color-mix(in srgb, var(--color-contrast) 6%, transparent);
   font-size: 0.82rem;
   color: #ccc;
 }
@@ -90,7 +90,7 @@
   align-items: flex-end;
   width: 100%;
   height: 34px;
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--color-text-bright) 5%, transparent);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -227,7 +227,7 @@
   padding: 0.55rem 1.2rem;
   border-radius: 999px;
   background: var(--color-contrast);
-  color: #0a1420;
+  color: var(--color-bg-base);
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
@@ -243,7 +243,7 @@
 .error {
   margin: 0;
   font-size: 0.88rem;
-  color: #ff6b6b;
+  color: var(--color-error);
 }
 
 @media (max-width: 520px) {
@@ -259,4 +259,55 @@
   .votes {
     display: none;
   }
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .page {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .months {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .provisional {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .basis {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .turnout {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .turnoutLabel {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .turnoutQ {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .turnoutN {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .row {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .rank {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .art {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .artist {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .votes {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .notYet {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .muted {
+  color: var(--color-text-secondary);
 }

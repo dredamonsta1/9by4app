@@ -6,7 +6,7 @@
   padding: 6px 8px;
   border: 1px solid var(--color-border-light);
   border-radius: 6px;
-  background: var(--color-bg-input, #080f1a);
+  background: var(--color-bg-input);
   color: var(--color-text-primary);
   font: inherit;
 }

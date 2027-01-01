@@ -23,6 +23,8 @@
   --color-text-inverse:     #0B1622;
   --color-text-soft:        #B3C2D3;
   --color-text-tertiary:    #607589;
+  --color-neutral-soft:     #B3B3B3;
+  --color-neutral-muted:    #888888;
 
   /* COLORS: PRIMARY ACCENT (Blue) */
   --color-accent:           #0077B6;
@@ -303,6 +305,8 @@ code {
   --color-text-inverse:     #FFFFFF;
   --color-text-soft:        #3A4A5C;
   --color-text-tertiary:    #6B7A8A;
+  --color-neutral-soft:     #3A4A5C;
+  --color-neutral-muted:    #5B6B7C;
 
   --color-accent:           #0E5E5E;
   --color-accent-hover:     #0B4C4C;

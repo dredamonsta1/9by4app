@@ -16,8 +16,9 @@
 .input {
   width: 100%;
   padding: 0.6rem 0.9rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 12%, transparent);
   border-radius: 999px;
   color: #fff;
   font-size: 0.9rem;
@@ -27,8 +28,8 @@
 .input::placeholder { color: #888; }
 .input:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: color-mix(in srgb, var(--color-text-bright) 35%, transparent);
+  background: color-mix(in srgb, var(--color-text-bright) 6%, transparent);
 }
 
 .muted {
@@ -58,8 +59,9 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.5rem 0.7rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 10%, transparent);
   border-radius: 10px;
 }
 
@@ -120,11 +122,35 @@
 
 .claimedBadge {
   color: #888;
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: color-mix(in srgb, var(--color-text-bright) 15%, transparent);
 }
 
 .pendingBadge {
   color: #f0a000;
   border-color: rgba(240, 160, 0, 0.4);
   background: rgba(240, 160, 0, 0.08);
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .heading {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .input::placeholder {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .muted {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .artistName {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .aka {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .claimBtn {
+  color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .claimedBadge {
+  color: var(--color-text-secondary);
 }

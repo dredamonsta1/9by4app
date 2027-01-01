@@ -4,7 +4,7 @@
   gap: 1.15rem;
   padding: 1.5rem;
   background:
-    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.03), transparent 60%),
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--color-text-bright) 3%, transparent), transparent 60%),
     #141414;
   border: 1px solid #2a2a2a;
   border-radius: 12px;
@@ -100,4 +100,31 @@
   font-weight: 700;
   color: #2f2f2f;
   font-variant-numeric: tabular-nums;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .wall {
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--color-text-bright) 3%, transparent), transparent 60%),
+    var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .frame {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .matte {
+  background: var(--color-bg-card);
+}
+:global(:root[data-theme="light"]) .art {
+  background: var(--color-bg-card-hover);
+}
+:global(:root[data-theme="light"]) .plaque {
+  background: linear-gradient(180deg, var(--color-bg-card-hover) 0%, var(--color-bg-card) 100%);
+}
+:global(:root[data-theme="light"]) .vacant {
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .vacantNum {
+  color: var(--color-text-tertiary);
 }
