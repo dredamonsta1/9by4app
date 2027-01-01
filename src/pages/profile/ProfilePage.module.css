@@ -1105,3 +1105,15 @@
     padding: 0;
   }
 }
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .top20Rank {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .top20RemoveBtn {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .postTypeBadge {
+  background: var(--color-bg-card-elevated, var(--color-bg-card-hover));
+}

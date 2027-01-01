@@ -1,6 +1,7 @@
 .panel {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--color-text-bright) 3%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 10%, transparent);
   border-radius: 12px;
   padding: 1.1rem 1.25rem;
   margin: 0 0 1.5rem;
@@ -42,7 +43,8 @@
   min-width: 0;
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 15%, transparent);
   background: rgba(0, 0, 0, 0.25);
   color: #fff;
   font-size: 0.85rem;
@@ -57,4 +59,16 @@
   font-weight: 700;
   font-size: 0.8125rem;
   cursor: pointer;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .title {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .note {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .link {
+  color: var(--color-text-bright);
 }

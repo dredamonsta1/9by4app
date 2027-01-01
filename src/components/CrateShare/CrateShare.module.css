@@ -47,8 +47,9 @@
   width: 100%;
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.8rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-text-bright) 4%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-text-bright) 12%, transparent);
   border-radius: 8px;
   color: #fff;
   font-size: 0.88rem;
@@ -90,7 +91,7 @@
 .chipOn {
   background: var(--color-contrast);
   border-color: var(--color-contrast);
-  color: #0a1420;
+  color: var(--color-bg-base);
 }
 
 .actions {
@@ -104,7 +105,7 @@
   border: none;
   border-radius: 999px;
   background: var(--color-contrast);
-  color: #0a1420;
+  color: var(--color-bg-base);
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
@@ -134,8 +135,9 @@
   display: block;
   width: 100%;
   padding: 0.5rem 0.7rem;
-  background: rgba(214, 255, 61, 0.08);
-  border: 1px solid rgba(214, 255, 61, 0.3);
+  background: color-mix(in srgb, var(--color-contrast) 8%, transparent);
+  border: 1px solid;
+  border-color: color-mix(in srgb, var(--color-contrast) 30%, transparent);
   border-radius: 8px;
   color: var(--color-contrast);
   font-size: 0.8rem;
@@ -157,7 +159,7 @@
   justify-content: space-between;
   gap: 0.8rem;
   padding: 0.7rem 0.8rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--color-text-bright) 3%, transparent);
   border-radius: 8px;
   flex-wrap: wrap;
 }
@@ -219,4 +221,45 @@
 
 .createBlock {
   padding-top: 0.3rem;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .openBtn {
+  border-color: var(--color-border-light);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .panel {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .title {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .sub {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .chip {
+  border-color: var(--color-border-light);
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .chip:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .linkBtn {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .linkBtn:hover {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .crateName {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .crateStats {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .smallBtn {
+  border-color: var(--color-border-light);
+  color: var(--color-text-soft);
 }

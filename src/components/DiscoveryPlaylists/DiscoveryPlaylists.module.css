@@ -64,7 +64,7 @@
 }
 
 .card {
-  background: rgba(10, 20, 32, 0.5);
+  background: color-mix(in srgb, var(--color-bg-base) 50%, transparent);
   border: 1px solid var(--color-border-default);
   border-radius: 10px;
   padding: 0.85rem;
@@ -87,7 +87,7 @@
   grid-template-rows: 1fr 1fr;
   border-radius: 8px;
   overflow: hidden;
-  background: #0a1420;
+  background: var(--color-bg-base);
 }
 
 .cover img {
@@ -193,7 +193,7 @@
   background: none;
   border: none;
   border-radius: 6px;
-  color: #e0e6ed;
+  color: var(--color-text-primary);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -201,7 +201,7 @@
 
 .trackBtn:hover,
 .trackBtn:focus-visible {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--color-text-bright) 5%, transparent);
 }
 
 .num {

@@ -13,7 +13,7 @@
   border-color: var(--color-contrast);
   background: linear-gradient(
     180deg,
-    rgba(214, 255, 61, 0.07) 0%,
+    color-mix(in srgb, var(--color-contrast) 7%, transparent) 0%,
     rgba(20, 20, 20, 1) 60%
   );
 }
@@ -161,4 +161,46 @@
   margin: 10px 0 0;
   color: var(--color-error);
   font-size: 0.85rem;
+}
+
+/* Light mode (Story 68, autolight): light stand-ins for the neutral
+   greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .card {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-default);
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .celebratory {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-contrast) 7%, transparent) 0%,
+    var(--color-bg-card) 60%
+  );
+}
+:global(:root[data-theme="light"]) .kicker {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .privateBadge {
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .desc {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .sub {
+  color: var(--color-text-secondary);
+}
+:global(:root[data-theme="light"]) .foot {
+  border-top-color: var(--color-border-default);
+}
+:global(:root[data-theme="light"]) .toggle {
+  color: var(--color-text-soft);
+}
+:global(:root[data-theme="light"]) .ghostBtn {
+  color: var(--color-text-soft);
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .ghostBtn:hover {
+  color: var(--color-text-bright);
+  border-color: var(--color-border-strong);
 }
