@@ -126,7 +126,7 @@
   border-color: var(--color-border-light);
 }
 :global(:root[data-theme="light"]) .rank {
-  color: var(--color-text-tertiary);
+  color: var(--color-contrast-ink);
 }
 :global(:root[data-theme="light"]) .art {
   background: var(--color-bg-card-hover);

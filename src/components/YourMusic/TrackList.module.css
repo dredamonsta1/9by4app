@@ -337,6 +337,12 @@
 :global(:root[data-theme="light"]) .arrowBtn {
   color: var(--color-text-secondary);
 }
+:global(:root[data-theme="light"]) .arrowBtn:hover:not(:disabled) {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .input {
+  color: var(--color-text-bright);
+}
 :global(:root[data-theme="light"]) .audioSummary {
   color: var(--color-text-secondary);
 }
@@ -348,6 +354,9 @@
 }
 :global(:root[data-theme="light"]) .saveBtn {
   color: var(--color-text-tertiary);
+}
+:global(:root[data-theme="light"]) .addInput {
+  color: var(--color-text-bright);
 }
 :global(:root[data-theme="light"]) .addInput::placeholder {
   color: var(--color-text-secondary);

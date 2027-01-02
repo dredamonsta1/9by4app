@@ -340,6 +340,9 @@
 :global(:root[data-theme="light"]) .progressText {
   color: var(--color-text-secondary);
 }
+:global(:root[data-theme="light"]) .searchInput {
+  color: var(--color-text-bright);
+}
 :global(:root[data-theme="light"]) .searchBtn {
   color: var(--color-text-soft);
 }

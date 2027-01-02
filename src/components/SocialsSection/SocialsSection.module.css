@@ -119,6 +119,9 @@
 :global(:root[data-theme="light"]) .muted {
   color: var(--color-text-secondary);
 }
+:global(:root[data-theme="light"]) .account {
+  color: var(--color-text-bright);
+}
 :global(:root[data-theme="light"]) .username {
   color: var(--color-text-soft);
 }

@@ -114,14 +114,27 @@
 
 /* Light mode (Story 68, autolight): light stand-ins for the neutral
    greys above. Dark keeps its rules untouched. */
+:global(:root[data-theme="light"]) .openBtn {
+  border-color: var(--color-border-light);
+}
 :global(:root[data-theme="light"]) .panel {
   background: var(--color-bg-card);
+  border-color: var(--color-border-light);
+}
+:global(:root[data-theme="light"]) .body {
+  color: var(--color-text-soft);
 }
 :global(:root[data-theme="light"]) .list {
   color: var(--color-text-secondary);
 }
 :global(:root[data-theme="light"]) .warning strong {
   color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .input {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .dangerBtn {
+  color: var(--color-contrast-ink);
 }
 :global(:root[data-theme="light"]) .linkBtn {
   color: var(--color-text-secondary);
