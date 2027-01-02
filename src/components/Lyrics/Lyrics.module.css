@@ -566,13 +566,22 @@ a.primaryBtn {
 :global(:root[data-theme="light"]) .upvote:hover:not(:disabled) {
   color: var(--color-text-bright);
 }
+:global(:root[data-theme="light"]) .upvoteOn {
+  color: var(--color-text-bright);
+}
 :global(:root[data-theme="light"]) .pickerSearch {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .lineOptionOn {
   color: var(--color-text-bright);
 }
 :global(:root[data-theme="light"]) .pageTitle {
   color: var(--color-text-bright);
 }
 :global(:root[data-theme="light"]) .pageSub a {
+  color: var(--color-text-bright);
+}
+:global(:root[data-theme="light"]) .lyricLineNoted {
   color: var(--color-text-bright);
 }
 :global(:root[data-theme="light"]) .noteUser {

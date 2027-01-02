@@ -697,3 +697,6 @@
 :global(:root[data-theme="light"]) .recorderCountdown {
   color: var(--color-text-bright);
 }
+:global(:root[data-theme="light"]) .recordStopBtn {
+  color: var(--color-text-bright);
+}

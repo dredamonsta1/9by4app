@@ -239,6 +239,9 @@
 :global(:root[data-theme="light"]) .sub {
   color: var(--color-text-secondary);
 }
+:global(:root[data-theme="light"]) .input {
+  color: var(--color-text-bright);
+}
 :global(:root[data-theme="light"]) .chip {
   border-color: var(--color-border-light);
   color: var(--color-text-soft);

@@ -279,6 +279,9 @@
 :global(:root[data-theme="light"]) .rejectBtn:hover:not(:disabled) {
   background: var(--color-bg-card);
 }
+:global(:root[data-theme="light"]) .confirmRejectBtn {
+  color: var(--color-text-bright);
+}
 :global(:root[data-theme="light"]) .flash {
   background: var(--color-bg-card);
 }

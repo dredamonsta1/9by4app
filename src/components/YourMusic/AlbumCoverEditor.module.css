@@ -99,6 +99,9 @@
 :global(:root[data-theme="light"]) .linkAction:hover:not(:disabled) {
   color: var(--color-text-bright);
 }
+:global(:root[data-theme="light"]) .linkInput {
+  color: var(--color-text-bright);
+}
 :global(:root[data-theme="light"]) .hint {
   color: var(--color-text-secondary);
 }
